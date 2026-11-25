@@ -6,6 +6,7 @@ import { CycleCard } from '../../components/chart/CycleCard';
 import { StampLegend } from '../../components/chart/Stamp';
 import { StatsGrid } from '../../components/chart/StatsGrid';
 import { FeedbackList } from '../../components/FeedbackList';
+import { InvitationLink } from '../../components/InvitationLink';
 import { Button } from '../../components/ui/Button';
 import { Avatar, Badge, Card, SectionTitle } from '../../components/ui/Card';
 import { SectionLoader } from '../../components/ui/Spinner';
@@ -26,6 +27,7 @@ export function AdminUserPage() {
   const actions = useAdminUserActions(id);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [message, setMessage] = useState('');
+  const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
 
   const commentedDates = useMemo(() => new Set((feedback.data ?? []).flatMap((f) => (f.date ? [f.date] : []))), [feedback.data]);
   const selectedDay = useMemo(
@@ -94,7 +96,15 @@ export function AdminUserPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           {u.status === 'PENDING' && (
-            <Button variant="soft" size="sm" loading={actions.resend.isPending} onClick={() => actions.resend.mutate(undefined, { onSuccess: () => toast(t('admin.resent')), onError })}>
+            <Button variant="soft" size="sm" loading={actions.resend.isPending} onClick={() =>
+                actions.resend.mutate(undefined, {
+                  onSuccess: (res) => {
+                    if (!res.emailSent && res.invitationUrl) setFallbackUrl(res.invitationUrl);
+                    else toast(t('admin.resent'));
+                  },
+                  onError,
+                })
+              }>
               <Mail className="size-4" /> {t('admin.resend')}
             </Button>
           )}
@@ -118,6 +128,7 @@ export function AdminUserPage() {
       </Card>
 
       {u.status === 'PENDING' && <p className="rounded-2xl bg-primary-soft p-4 text-sm font-semibold text-primary">{t('admin.pendingBanner')}</p>}
+      {u.status === 'PENDING' && fallbackUrl && <InvitationLink url={fallbackUrl} />}
 
       <div className="grid gap-6 xl:grid-cols-[1fr_380px] xl:items-start">
         <section className="flex min-w-0 flex-col gap-4">

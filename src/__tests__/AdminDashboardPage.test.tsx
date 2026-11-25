@@ -65,3 +65,25 @@ describe('<AdminDashboardPage />', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('There is already an account with this email.');
   });
 });
+
+describe('<AdminDashboardPage /> when the email fails', () => {
+  it('shows the invitation link so it can be shared manually', async () => {
+    mockApi({
+      ...sessionFor(admin),
+      'GET /admin/stats': () => ({ body: { totalUsers: 0, activeUsers: 0, pendingUsers: 0, disabledUsers: 0, chartingThisWeek: 0 } }),
+      'GET /admin/users': () => ({ body: { users: [] } }),
+      'POST /admin/users': () => ({
+        status: 201,
+        body: { user: testUser(), emailSent: false, invitationUrl: 'https://app.test/invite/abc123' },
+      }),
+    });
+    renderRoute(<AdminDashboardPage />, { path: '/admin', route: '/admin' });
+    await userEvent.click((await screen.findAllByRole('button', { name: /Invite user/ }))[0]!);
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText('Email'), 'x@test.dev');
+    await userEvent.type(within(dialog).getByLabelText('First name'), 'X');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
+    expect(await within(dialog).findByLabelText('Invitation link')).toHaveValue('https://app.test/invite/abc123');
+    expect(within(dialog).getByText(/could not be sent/)).toBeInTheDocument();
+  });
+});

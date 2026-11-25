@@ -13,6 +13,11 @@ import type {
   User,
 } from '../lib/types';
 
+export interface InvitationResult {
+  emailSent: boolean;
+  invitationUrl?: string;
+}
+
 export const keys = {
   cycles: ['cycles'] as const,
   observations: ['observations'] as const,
@@ -107,7 +112,7 @@ export function useInviteUser() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: { email: string; firstName: string; lastName?: string; locale: Locale; role: Role }) =>
-      api.post<{ user: User }>('/admin/users', data),
+      api.post<{ user: User } & InvitationResult>('/admin/users', data),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['admin'] });
     },
@@ -118,7 +123,7 @@ export function useAdminUserActions(id: string) {
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin'] });
   return {
-    resend: useMutation({ mutationFn: () => api.post(`/admin/users/${id}/resend-invitation`) }),
+    resend: useMutation({ mutationFn: () => api.post<InvitationResult>(`/admin/users/${id}/resend-invitation`) }),
     update: useMutation({
       mutationFn: (data: { status: 'ACTIVE' | 'DISABLED' }) => api.patch<{ user: User }>(`/admin/users/${id}`, data),
       onSuccess: refresh,
