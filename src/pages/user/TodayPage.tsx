@@ -25,7 +25,7 @@ function ObservationSummary({ day }: { day: CycleDay }) {
   const o = day.observation!;
   return (
     <div className="flex items-center gap-4">
-      <Stamp stamp={day.stamp} size="lg" isPeak={day.isPeak} peakCount={day.peakCount} changeCount={day.changeCount} intercourse={o.intercourse} />
+      <Stamp stamp={day.stamp} symbol={day.symbol} size="lg" isPeak={day.isPeak} peakCount={day.peakCount} changeCount={day.changeCount} intercourse={o.intercourse} />
       <dl className="grid flex-1 grid-cols-1 gap-1 text-sm">
         <div className="flex justify-between gap-2">
           <dt className="text-muted">{t('observation.sensation.label')}</dt>
@@ -155,7 +155,7 @@ export function TodayPage() {
                   <li key={d.date}>
                     <Link to={`/log/${d.date}`} className="flex min-w-11 flex-col items-center gap-1 rounded-xl py-1 hover:bg-ink/[0.05] sm:p-1" aria-label={formatDate(d.date, 'PPPP', i18n.language)}>
                       <span className="text-[11px] font-semibold capitalize text-muted">{formatDate(d.date, 'EEEEEE', i18n.language)}</span>
-                      <Stamp stamp={d.stamp} size="sm" className="sm:size-10 sm:rounded-xl sm:text-sm" isPeak={d.isPeak} peakCount={d.peakCount} changeCount={d.changeCount} intercourse={d.observation?.intercourse} decorative />
+                      <Stamp stamp={d.stamp} symbol={d.symbol} size="sm" className="sm:size-10 sm:rounded-xl sm:text-sm" isPeak={d.isPeak} peakCount={d.peakCount} changeCount={d.changeCount} intercourse={d.observation?.intercourse} decorative />
                       <span className="text-[11px] text-muted">{d.dayOfCycle}</span>
                     </Link>
                   </li>

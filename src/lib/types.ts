@@ -29,6 +29,8 @@ export interface ObservationData {
   peak: boolean;
   intercourse: boolean;
   notes?: string | null;
+  /** Stamp chosen by the woman; null/undefined = the one suggested by the rules. */
+  symbol?: SymbolCode | null;
 }
 
 export interface Observation extends ObservationData {
@@ -36,8 +38,8 @@ export interface Observation extends ObservationData {
   date: string;
 }
 
-export type { Bip, Fertility, RuleCode, Stamp } from './billings-engine';
-import type { Bip, Fertility, RuleCode, Stamp } from './billings-engine';
+export type { Bip, Fertility, RuleCode, Stamp, SymbolCode } from './billings-engine';
+import type { Bip, Fertility, RuleCode, Stamp, SymbolCode } from './billings-engine';
 
 export interface CycleDay {
   date: string;
@@ -47,6 +49,8 @@ export interface CycleDay {
   fertility: Fertility;
   phase: 'MENSTRUAL' | 'PRE_PEAK' | 'PEAK' | 'POST_PEAK';
   rule: RuleCode;
+  symbol: SymbolCode | null;
+  suggestedSymbol: SymbolCode | null;
   isPeak: boolean;
   peakCount: number | null;
   /** 1-2-3 count of BIP days after a change (Early Day Rule 4). */

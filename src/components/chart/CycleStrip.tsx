@@ -27,7 +27,7 @@ export function CycleStrip({ cycle, onSelectDay, selectedDate, highlightDates }:
         const content = (
           <>
             <span className="text-[11px] font-bold text-muted">{d.dayOfCycle}</span>
-            <Stamp stamp={d.stamp} size="sm" isPeak={d.isPeak} peakCount={d.peakCount} changeCount={d.changeCount} intercourse={d.observation?.intercourse} />
+            <Stamp stamp={d.stamp} symbol={d.symbol} size="sm" isPeak={d.isPeak} peakCount={d.peakCount} changeCount={d.changeCount} intercourse={d.observation?.intercourse} />
             <span className="text-[11px] text-muted">{formatDate(d.date, 'd', i18n.language)}</span>
             {highlightDates?.has(d.date) && <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />}
           </>

@@ -15,6 +15,8 @@ import { useCycles, useDeleteObservation, useObservation, useSaveObservation } f
 import { useErrorMessage } from '../../hooks/useErrorMessage';
 import { EMPTY_OBSERVATION, previewDay, previewStamp } from '../../lib/billings';
 import { RulesPanel } from '../../components/RulesPanel';
+import { SymbolPicker } from '../../components/SymbolPicker';
+import { symbolLabel } from '../../components/chart/Stamp';
 import { cn } from '../../lib/cn';
 import { formatDate, shiftIso, todayIso } from '../../lib/dates';
 import type { Bleeding, Mucus, ObservationData, Sensation } from '../../lib/types';
@@ -72,8 +74,8 @@ function DailyLogForm({ date }: { date: string }) {
 
   const saved = useMemo<ObservationData>(() => {
     if (!existing.data) return EMPTY_OBSERVATION;
-    const { bleeding, sensation, mucus, peak, intercourse, notes } = existing.data;
-    return { bleeding, sensation, mucus, peak, intercourse, notes: notes ?? '' };
+    const { bleeding, sensation, mucus, peak, intercourse, notes, symbol } = existing.data;
+    return { bleeding, sensation, mucus, peak, intercourse, notes: notes ?? '', symbol: symbol ?? null };
   }, [existing.data]);
   const dirty = JSON.stringify({ ...form, notes: form.notes ?? '' }) !== JSON.stringify({ ...saved, notes: saved.notes ?? '' });
 
@@ -214,6 +216,19 @@ function DailyLogForm({ date }: { date: string }) {
               />
             </Card>
 
+            <SymbolPicker
+              value={form.symbol}
+              suggested={preview?.suggestedSymbol ?? null}
+              onChange={(symbol) =>
+                setForm((f) => ({
+                  ...f,
+                  symbol,
+                  // «Cúspide» marks the Peak; leaving it unmarks the Peak it had set
+                  peak: symbol === 'PEAK' ? true : f.symbol === 'PEAK' ? false : f.peak,
+                }))
+              }
+            />
+
             <div className="grid gap-3 sm:grid-cols-2">
               <Toggle label={t('observation.peak')} hint={t('observation.peakHint')} checked={form.peak} onChange={(v) => set('peak', v)} icon={<Crown className="size-5" />} />
               <Toggle label={t('observation.intercourse')} checked={form.intercourse} onChange={(v) => set('intercourse', v)} icon={<Heart className="size-5" />} />
@@ -232,10 +247,10 @@ function DailyLogForm({ date }: { date: string }) {
             )}
           >
             <div className="flex items-center gap-3 lg:flex-col lg:text-center">
-              <Stamp stamp={previewStampValue} isPeak={preview?.isPeak ?? form.peak} peakCount={preview?.peakCount} changeCount={preview?.changeCount} intercourse={form.intercourse} size="lg" className="lg:size-24 lg:text-3xl lg:rounded-3xl" />
+              <Stamp stamp={previewStampValue} symbol={preview?.symbol} isPeak={preview?.isPeak ?? form.peak} peakCount={preview?.peakCount} changeCount={preview?.changeCount} intercourse={form.intercourse} size="lg" className="lg:size-24 lg:text-3xl lg:rounded-3xl" />
               <div className="hidden lg:block">
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">{t('log.preview')}</p>
-                <p className="font-display text-xl font-bold">{t(`stamps.${previewStampValue}.label`)}</p>
+                <p className="font-display text-xl font-bold">{preview?.symbol ? symbolLabel(t, preview.symbol) : t(`stamps.${previewStampValue}.label`)}</p>
                 <p className="text-sm text-muted">{t(`stamps.${previewStampValue}.desc`)}</p>
               </div>
             </div>
