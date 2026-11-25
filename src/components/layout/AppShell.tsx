@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthProvider';
 import { cn } from '../../lib/cn';
 import { todayIso } from '../../lib/dates';
+import { isStaff } from '../../lib/types';
 import { Avatar } from '../ui/Card';
 import { Wordmark } from '../ui/Logo';
 
@@ -18,7 +19,7 @@ interface NavItem {
 export function useNavItems(): NavItem[] {
   const { t } = useTranslation();
   const { user } = useAuth();
-  if (user?.role === 'ADMIN') {
+  if (isStaff(user?.role)) {
     return [
       { to: '/admin', label: t('nav.dashboard'), icon: LayoutDashboard },
       { to: '/learn', label: t('nav.learn'), icon: BookOpen },

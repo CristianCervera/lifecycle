@@ -42,12 +42,12 @@ export function App() {
         <Route element={<AppShell />}>
           <Route path="/learn" element={<LearnPage />} />
           <Route path="/settings" element={<SettingsPage />} />
-          <Route element={<RequireAuth role="USER" />}>
+          <Route element={<RequireAuth roles={['USER']} />}>
             <Route path="/today" element={<TodayPage />} />
             <Route path="/chart" element={<ChartPage />} />
             <Route path="/log/:date" element={<DailyLogPage />} />
           </Route>
-          <Route element={<RequireAuth role="ADMIN" />}>
+          <Route element={<RequireAuth roles={['ADMIN', 'SUPERADMIN']} />}>
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/users/:id" element={<AdminUserPage />} />
           </Route>

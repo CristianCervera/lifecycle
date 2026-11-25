@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ArrowLeft, Ban, CheckCircle2, Mail, Send, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Ban, CheckCircle2, ChevronRight, GraduationCap, Mail, Pencil, Send, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CycleCard } from '../../components/chart/CycleCard';
 import { StampLegend } from '../../components/chart/Stamp';
@@ -11,9 +11,12 @@ import { Button } from '../../components/ui/Button';
 import { Avatar, Badge, Card, SectionTitle } from '../../components/ui/Card';
 import { SectionLoader } from '../../components/ui/Spinner';
 import { useToast } from '../../components/ui/Toast';
-import { useAdminUser, useAdminUserActions, useAdminUserCycles, useAdminUserFeedback } from '../../hooks/queries';
+import { useAdminUser, useAdminUserActions, useAdminUserCycles, useAdminUserFeedback, useAdminUsers } from '../../hooks/queries';
 import { useErrorMessage } from '../../hooks/useErrorMessage';
 import { formatDate } from '../../lib/dates';
+import { useAuth } from '../../auth/AuthProvider';
+import type { User } from '../../lib/types';
+import { UserFormDialog } from './UserFormDialog';
 
 export function AdminUserPage() {
   const { id = '' } = useParams();
@@ -21,19 +24,11 @@ export function AdminUserPage() {
   const navigate = useNavigate();
   const toast = useToast();
   const errorMessage = useErrorMessage();
+  const { user: actor } = useAuth();
   const user = useAdminUser(id);
-  const cycles = useAdminUserCycles(id);
-  const feedback = useAdminUserFeedback(id);
+  const [editOpen, setEditOpen] = useState(false);
   const actions = useAdminUserActions(id);
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [message, setMessage] = useState('');
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
-
-  const commentedDates = useMemo(() => new Set((feedback.data ?? []).flatMap((f) => (f.date ? [f.date] : []))), [feedback.data]);
-  const selectedDay = useMemo(
-    () => cycles.data?.cycles.flatMap((c) => c.days).find((d) => d.date === selectedDate),
-    [cycles.data, selectedDate],
-  );
 
   if (user.isLoading) return <SectionLoader />;
   if (!user.data) {
@@ -47,25 +42,10 @@ export function AdminUserPage() {
     );
   }
 
-  const u = user.data;
+  const u = user.data.user;
+  const instructor = user.data.instructor;
   const fullName = `${u.firstName} ${u.lastName}`.trim();
   const onError = (err: unknown) => toast(errorMessage(err)!, 'error');
-
-  const sendFeedback = (e: FormEvent) => {
-    e.preventDefault();
-    if (!message.trim()) return;
-    actions.sendFeedback.mutate(
-      { body: message.trim(), date: selectedDate },
-      {
-        onSuccess: () => {
-          setMessage('');
-          setSelectedDate(null);
-          toast(t('admin.feedbackSent'));
-        },
-        onError,
-      },
-    );
-  };
 
   const onDelete = () => {
     if (!window.confirm(t('admin.deleteConfirm', { name: fullName }))) return;
@@ -90,11 +70,24 @@ export function AdminUserPage() {
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-display text-3xl font-bold">{fullName}</h1>
             <Badge tone={u.status === 'ACTIVE' ? 'success' : u.status === 'PENDING' ? 'primary' : 'neutral'}>{t(`admin.status.${u.status}`)}</Badge>
+            {u.role === 'ADMIN' && (
+              <Badge tone="primary">
+                <GraduationCap className="size-3.5" /> {t('admin.roles.ADMIN')}
+              </Badge>
+            )}
           </div>
           <p className="text-muted">{u.email}</p>
+          {u.role === 'USER' && actor?.role === 'SUPERADMIN' && (
+            <p className="text-sm text-muted">
+              {instructor ? t('admin.instructorOf', { name: `${instructor.firstName} ${instructor.lastName}`.trim() }) : t('admin.noInstructor')}
+            </p>
+          )}
           <p className="text-xs text-muted">{t('admin.memberSince', { date: formatDate(u.createdAt.slice(0, 10), 'PP', i18n.language) })}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="soft" size="sm" onClick={() => setEditOpen(true)}>
+            <Pencil className="size-4" /> {t('admin.edit')}
+          </Button>
           {u.status === 'PENDING' && (
             <Button variant="soft" size="sm" loading={actions.resend.isPending} onClick={() =>
                 actions.resend.mutate(undefined, {
@@ -130,6 +123,48 @@ export function AdminUserPage() {
       {u.status === 'PENDING' && <p className="rounded-2xl bg-primary-soft p-4 text-sm font-semibold text-primary">{t('admin.pendingBanner')}</p>}
       {u.status === 'PENDING' && fallbackUrl && <InvitationLink url={fallbackUrl} />}
 
+      {u.role === 'ADMIN' ? <AssignedUsers instructorId={u.id} /> : <ChartSupervision user={u} />}
+
+      <UserFormDialog open={editOpen} onClose={() => setEditOpen(false)} user={u} />
+    </div>
+  );
+}
+
+/** Chart + comments of a USER. */
+function ChartSupervision({ user }: { user: User }) {
+  const { t, i18n } = useTranslation();
+  const toast = useToast();
+  const errorMessage = useErrorMessage();
+  const cycles = useAdminUserCycles(user.id);
+  const feedback = useAdminUserFeedback(user.id);
+  const actions = useAdminUserActions(user.id);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [message, setMessage] = useState('');
+  const onError = (err: unknown) => toast(errorMessage(err)!, 'error');
+
+  const commentedDates = useMemo(() => new Set((feedback.data ?? []).flatMap((f) => (f.date ? [f.date] : []))), [feedback.data]);
+  const selectedDay = useMemo(
+    () => cycles.data?.cycles.flatMap((c) => c.days).find((d) => d.date === selectedDate),
+    [cycles.data, selectedDate],
+  );
+
+  const sendFeedback = (e: FormEvent) => {
+    e.preventDefault();
+    if (!message.trim()) return;
+    actions.sendFeedback.mutate(
+      { body: message.trim(), date: selectedDate },
+      {
+        onSuccess: () => {
+          setMessage('');
+          setSelectedDate(null);
+          toast(t('admin.feedbackSent'));
+        },
+        onError,
+      },
+    );
+  };
+
+  return (
       <div className="grid gap-6 xl:grid-cols-[1fr_380px] xl:items-start">
         <section className="flex min-w-0 flex-col gap-4">
           {cycles.isLoading ? (
@@ -189,7 +224,7 @@ export function AdminUserPage() {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               maxLength={2000}
-              placeholder={t('admin.feedbackPlaceholder', { name: u.firstName })}
+              placeholder={t('admin.feedbackPlaceholder', { name: user.firstName })}
               className="min-h-24 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-base sm:text-sm focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
             />
             <Button type="submit" size="sm" className="self-end" loading={actions.sendFeedback.isPending} disabled={!message.trim()}>
@@ -203,6 +238,39 @@ export function AdminUserPage() {
           )}
         </Card>
       </div>
-    </div>
+  );
+}
+
+/** Users supervised by an ADMIN (instructor). */
+function AssignedUsers({ instructorId }: { instructorId: string }) {
+  const { t } = useTranslation();
+  const users = useAdminUsers({ adminId: instructorId });
+  return (
+    <Card>
+      <SectionTitle className="mb-4">{t('admin.assignedTitle')}</SectionTitle>
+      {users.isLoading ? (
+        <SectionLoader />
+      ) : !users.data?.length ? (
+        <p className="text-sm text-muted">{t('admin.noAssigned')}</p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {users.data.map((u) => (
+            <li key={u.id}>
+              <Link to={`/admin/users/${u.id}`} className="flex min-h-11 items-center gap-3 rounded-2xl p-2 hover:bg-surface-2">
+                <Avatar name={`${u.firstName} ${u.lastName}`} className="size-10 text-sm" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">
+                    {u.firstName} {u.lastName}
+                  </span>
+                  <span className="block truncate text-xs text-muted">{u.email}</span>
+                </span>
+                <Badge tone={u.status === 'ACTIVE' ? 'success' : u.status === 'PENDING' ? 'primary' : 'neutral'}>{t(`admin.status.${u.status}`)}</Badge>
+                <ChevronRight className="size-4 text-muted" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }

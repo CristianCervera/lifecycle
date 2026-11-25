@@ -13,7 +13,7 @@ function renderGuarded(route: string) {
         <Routes>
           <Route path="/login" element={<p>login page</p>} />
           <Route path="/today" element={<p>user home</p>} />
-          <Route element={<RequireAuth role="ADMIN" />}>
+          <Route element={<RequireAuth roles={["ADMIN", "SUPERADMIN"]} />}>
             <Route path="/admin" element={<p>admin area</p>} />
           </Route>
         </Routes>
@@ -33,6 +33,12 @@ describe('route guards', () => {
     mockApi(sessionFor(testUser()));
     renderGuarded('/admin');
     expect(await screen.findByText('user home')).toBeInTheDocument();
+  });
+
+  it('lets superadmins in', async () => {
+    mockApi(sessionFor(testUser({ role: 'SUPERADMIN' })));
+    renderGuarded('/admin');
+    expect(await screen.findByText('admin area')).toBeInTheDocument();
   });
 
   it('lets admins in', async () => {

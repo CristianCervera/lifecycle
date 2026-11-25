@@ -1,4 +1,7 @@
-export type Role = 'USER' | 'ADMIN';
+export type Role = 'USER' | 'ADMIN' | 'SUPERADMIN';
+export type ManageableRole = Exclude<Role, 'SUPERADMIN'>;
+
+export const isStaff = (role?: Role) => role === 'ADMIN' || role === 'SUPERADMIN';
 export type UserStatus = 'PENDING' | 'ACTIVE' | 'DISABLED';
 export type Locale = 'en' | 'es';
 
@@ -84,7 +87,22 @@ export interface FeedbackItem {
   author: { id: string; firstName: string; lastName: string } | null;
 }
 
+export interface PersonRef {
+  id: string;
+  firstName: string;
+  lastName: string;
+}
+
+export interface Instructor extends PersonRef {
+  email: string;
+  role: Role;
+  status: UserStatus;
+}
+
 export interface ManagedUser extends User {
+  instructor: PersonRef | null;
+  /** Number of users supervised (only for ADMIN rows). */
+  assignedUsers: number | null;
   lastObservation: string | null;
   currentCycle: { startDate: string; day: number; peakDate: string | null; todayStamp: Stamp | null } | null;
 }
@@ -94,5 +112,7 @@ export interface AdminStats {
   activeUsers: number;
   pendingUsers: number;
   disabledUsers: number;
+  totalAdmins: number;
+  totalRegularUsers: number;
   chartingThisWeek: number;
 }

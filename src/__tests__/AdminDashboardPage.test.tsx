@@ -6,8 +6,8 @@ import { mockApi, renderRoute, sessionFor, testUser } from '../test/utils';
 
 const admin = testUser({ id: 'a1', role: 'ADMIN', firstName: 'Ana', email: 'ana@test.dev' });
 const users = [
-  { ...testUser(), lastObservation: null, currentCycle: { startDate: '2026-03-01', day: 12, peakDate: null, todayStamp: 'WHITE' } },
-  { ...testUser({ id: 'u2', firstName: 'Claire', lastName: 'Dubois', email: 'claire@test.dev', status: 'PENDING' }), lastObservation: null, currentCycle: null },
+  { ...testUser(), instructor: null, assignedUsers: null, lastObservation: null, currentCycle: { startDate: '2026-03-01', day: 12, peakDate: null, todayStamp: 'WHITE' } },
+  { ...testUser({ id: 'u2', firstName: 'Claire', lastName: 'Dubois', email: 'claire@test.dev', status: 'PENDING' }), instructor: null, assignedUsers: null, lastObservation: null, currentCycle: null },
 ];
 
 describe('<AdminDashboardPage />', () => {
@@ -43,7 +43,6 @@ describe('<AdminDashboardPage />', () => {
       firstName: 'Nuria',
       lastName: '',
       locale: 'es',
-      role: 'USER',
     });
     expect(await screen.findByText('Invitation sent to nueva@test.dev')).toBeInTheDocument();
   });
