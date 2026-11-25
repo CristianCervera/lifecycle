@@ -1,0 +1,77 @@
+import { Outlet } from 'react-router';
+import { motion } from 'motion/react';
+import { useTranslation } from 'react-i18next';
+import { LanguageSwitcher } from '../LanguageSwitcher';
+import { Wordmark } from '../ui/Logo';
+
+const HERO_STAMPS = [
+  'var(--stamp-red)', 'var(--stamp-red)', 'var(--stamp-red)', 'var(--stamp-red)', 'var(--stamp-green)', 'var(--stamp-green)',
+  'var(--stamp-green)', 'var(--stamp-white)', 'var(--stamp-white)', 'var(--stamp-white)', 'var(--stamp-white)', 'var(--stamp-white)',
+  'var(--stamp-white)', 'var(--stamp-white)', 'var(--stamp-white)', 'var(--stamp-green)', 'var(--stamp-yellow)', 'var(--stamp-green)',
+  'var(--stamp-green)', 'var(--stamp-yellow)', 'var(--stamp-green)', 'var(--stamp-green)', 'var(--stamp-green)', 'var(--stamp-green)',
+  'var(--stamp-yellow)', 'var(--stamp-green)', 'var(--stamp-green)', 'var(--stamp-green)',
+];
+
+function HeroOrbit() {
+  return (
+    <motion.svg viewBox="0 0 400 400" className="w-full max-w-md" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 120, ease: 'linear' }} aria-hidden="true">
+      {HERO_STAMPS.map((fill, i) => {
+        const a = (i / HERO_STAMPS.length) * Math.PI * 2 - Math.PI / 2;
+        const x = 200 + 150 * Math.cos(a);
+        const y = 200 + 150 * Math.sin(a);
+        return (
+          <motion.rect
+            key={i}
+            x={x - 13}
+            y={y - 13}
+            width={26}
+            height={26}
+            rx={8}
+            fill={fill}
+            stroke="rgba(255,255,255,.6)"
+            strokeWidth={fill.includes('white') ? 2 : 0}
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.2 + i * 0.04, type: 'spring' }}
+            style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+          />
+        );
+      })}
+      <circle cx="200" cy="200" r="98" fill="rgba(255,255,255,.08)" />
+      <circle cx="200" cy="200" r="64" fill="rgba(255,255,255,.1)" />
+    </motion.svg>
+  );
+}
+
+export function AuthLayout() {
+  const { t } = useTranslation();
+  return (
+    <div className="grid min-h-dvh bg-aurora lg:grid-cols-[1.1fr_1fr]">
+      <section className="relative hidden overflow-hidden bg-gradient-to-br from-[#4a1d43] via-[#6d2e63] to-[#e0607e] p-12 text-white lg:flex lg:flex-col">
+        <Wordmark className="[&_span]:text-white" />
+        <div className="flex flex-1 items-center justify-center">
+          <HeroOrbit />
+        </div>
+        <h2 className="font-display text-4xl font-bold leading-tight">
+          {t('auth.heroTitle')}
+          <br />
+          <span className="text-[#fde7c8]">{t('auth.heroTitleAccent')}</span>
+        </h2>
+        <p className="mt-4 max-w-md text-white/80">{t('auth.heroText')}</p>
+      </section>
+
+      <section className="flex flex-col px-5 pb-8 pt-[max(env(safe-area-inset-top),1.25rem)] sm:px-10">
+        <div className="flex items-center justify-between">
+          <Wordmark className="lg:invisible" />
+          <LanguageSwitcher />
+        </div>
+        <div className="flex flex-1 items-center justify-center py-10">
+          <motion.div className="w-full max-w-sm" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+            <Outlet />
+          </motion.div>
+        </div>
+        <p className="mx-auto max-w-md text-center text-xs text-muted">{t('common.disclaimer')}</p>
+      </section>
+    </div>
+  );
+}

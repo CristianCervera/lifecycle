@@ -1,0 +1,60 @@
+import { Navigate, Route, Routes } from 'react-router';
+import { GuestOnly, RequireAuth } from './auth/guards';
+import { homeFor, useAuth } from './auth/AuthProvider';
+import { AppShell } from './components/layout/AppShell';
+import { AuthLayout } from './components/layout/AuthLayout';
+import { FullScreenLoader } from './components/ui/Spinner';
+import { AcceptInvitePage } from './pages/auth/AcceptInvitePage';
+import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
+import { LoginPage } from './pages/auth/LoginPage';
+import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminUserPage } from './pages/admin/AdminUserPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { ChartPage } from './pages/user/ChartPage';
+import { DailyLogPage } from './pages/user/DailyLogPage';
+import { LearnPage } from './pages/user/LearnPage';
+import { TodayPage } from './pages/user/TodayPage';
+
+function Home() {
+  const { user, status } = useAuth();
+  if (status === 'loading') return <FullScreenLoader />;
+  return <Navigate to={user ? homeFor(user) : '/login'} replace />;
+}
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+
+      <Route element={<AuthLayout />}>
+        {/* Invitation and reset links work whether or not someone is logged in */}
+        <Route path="/invite/:token" element={<AcceptInvitePage />} />
+        <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+        <Route element={<GuestOnly />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        </Route>
+      </Route>
+
+      <Route element={<RequireAuth />}>
+        <Route element={<AppShell />}>
+          <Route path="/learn" element={<LearnPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route element={<RequireAuth role="USER" />}>
+            <Route path="/today" element={<TodayPage />} />
+            <Route path="/chart" element={<ChartPage />} />
+            <Route path="/log/:date" element={<DailyLogPage />} />
+          </Route>
+          <Route element={<RequireAuth role="ADMIN" />}>
+            <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route path="/admin/users/:id" element={<AdminUserPage />} />
+          </Route>
+        </Route>
+      </Route>
+
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
+}
