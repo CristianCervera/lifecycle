@@ -15,7 +15,7 @@ export function FeedbackList({ items, onMarkRead, showReadState }: FeedbackListP
   return (
     <ul className="flex flex-col gap-3">
       {items.map((f) => (
-        <li key={f.id} className="flex gap-3 rounded-2xl bg-surface-2 p-4">
+        <li key={f.id} className="flex gap-3 rounded-[1.35rem] bg-ink/[0.04] p-4 dark:bg-white/[0.05]">
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
             <MessageCircleHeart className="size-4.5" />
           </span>

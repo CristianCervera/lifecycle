@@ -16,7 +16,7 @@ export function StatsGrid({ stats }: { stats: CycleStats }) {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {items.map((i) => (
-        <div key={i.label} className="rounded-2xl bg-surface-2 p-4">
+        <div key={i.label} className="glass-card rounded-[1.5rem] p-4">
           <dt className="text-xs font-semibold text-muted">{i.label}</dt>
           <dd className="mt-1 font-display text-2xl font-bold">
             {i.value ?? '—'}

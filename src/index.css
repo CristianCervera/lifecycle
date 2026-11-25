@@ -28,6 +28,21 @@
   --stamp-yellow: #f2c14e;
   --stamp-yellow-line: #c9971b;
   --stamp-none: #e3eaee;
+
+  /* Liquid Glass materials */
+  --glass-bg: rgba(255, 255, 255, 0.5);
+  --glass-bg-strong: rgba(255, 255, 255, 0.7);
+  --glass-rim: rgba(255, 255, 255, 0.85);
+  --glass-edge: rgba(16, 50, 66, 0.1);
+  --glass-shadow: rgba(16, 50, 66, 0.16);
+  --glass-specular: rgba(255, 255, 255, 0.75);
+  --glass-tint: rgba(30, 83, 110, 0.9);
+  --glass-tint-2: rgba(46, 127, 153, 0.88);
+  --glass-lens: rgba(255, 255, 255, 0.72);
+  --scrim: rgba(16, 34, 43, 0.18);
+  --blob-1: rgba(46, 127, 153, 0.28);
+  --blob-2: rgba(120, 200, 210, 0.3);
+  --blob-3: rgba(246, 199, 160, 0.32);
 }
 
 .dark {
@@ -55,6 +70,20 @@
   --stamp-yellow: #f4cb63;
   --stamp-yellow-line: #f4cb63;
   --stamp-none: #22363f;
+
+  --glass-bg: rgba(30, 48, 57, 0.46);
+  --glass-bg-strong: rgba(26, 42, 50, 0.66);
+  --glass-rim: rgba(255, 255, 255, 0.2);
+  --glass-edge: rgba(0, 0, 0, 0.45);
+  --glass-shadow: rgba(0, 0, 0, 0.5);
+  --glass-specular: rgba(255, 255, 255, 0.22);
+  --glass-tint: rgba(30, 83, 110, 0.88);
+  --glass-tint-2: rgba(43, 111, 136, 0.86);
+  --glass-lens: rgba(255, 255, 255, 0.14);
+  --scrim: rgba(0, 0, 0, 0.45);
+  --blob-1: rgba(46, 127, 153, 0.35);
+  --blob-2: rgba(30, 83, 110, 0.45);
+  --blob-3: rgba(180, 120, 90, 0.18);
 }
 
 @theme inline {
@@ -116,11 +145,15 @@
   .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
+  /* Colourful, soft backdrop so the glass layers have something to refract */
   .bg-aurora {
     background:
-      radial-gradient(60% 50% at 10% 0%, var(--primary-soft) 0%, transparent 70%),
-      radial-gradient(50% 40% at 100% 10%, color-mix(in srgb, var(--primary-2) 14%, transparent) 0%, transparent 70%),
+      radial-gradient(45% 35% at 8% 4%, var(--blob-1) 0%, transparent 70%),
+      radial-gradient(40% 32% at 96% 8%, var(--blob-2) 0%, transparent 70%),
+      radial-gradient(50% 40% at 70% 96%, var(--blob-3) 0%, transparent 70%),
+      radial-gradient(40% 30% at 0% 70%, var(--blob-2) 0%, transparent 70%),
       var(--bg);
+    background-attachment: fixed;
   }
   .bg-brand-gradient {
     background-image: linear-gradient(135deg, var(--brand), var(--brand-2));
@@ -130,6 +163,136 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Liquid Glass
+ *  glass        floating chrome (bars, sheets, toasts): blur + saturation
+ *  glass-card   content containers: translucent, no blur (cheap to scroll)
+ *  glass-clear  secondary controls over content
+ *  glass-tint   prominent controls, tinted with the brand colour
+ * All share a rim light (::after) and a specular highlight (::before)
+ * that follows the pointer through --mx / --my.
+ * ------------------------------------------------------------------ */
+@utility glass-base {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0.5px var(--glass-rim),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    0 10px 30px -12px var(--glass-shadow),
+    0 2px 6px -2px var(--glass-shadow);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(120% 90% at var(--mx, 25%) var(--my, -10%), var(--glass-specular) 0%, transparent 45%);
+    opacity: 0.55;
+    transition: opacity 0.3s;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    padding: 1px;
+    background: linear-gradient(135deg, var(--glass-rim) 0%, transparent 35%, transparent 65%, var(--glass-rim) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+}
+
+@utility glass {
+  @apply glass-base;
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  backdrop-filter: blur(22px) saturate(190%);
+}
+
+@utility glass-strong {
+  @apply glass-base;
+  background-color: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
+}
+
+@utility glass-card {
+  @apply glass-base;
+  background-color: var(--glass-bg-strong);
+}
+
+@utility glass-clear {
+  @apply glass-base;
+  background-color: color-mix(in srgb, var(--glass-bg) 70%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  backdrop-filter: blur(12px) saturate(170%);
+}
+
+@utility glass-tint {
+  @apply glass-base;
+  color: #fff;
+  border-color: rgba(10, 40, 55, 0.35);
+  background-image: linear-gradient(160deg, var(--glass-tint-2), var(--glass-tint));
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  &::before {
+    opacity: 0.45;
+  }
+}
+
+/* The moving "lens" that marks the selected tab / segment */
+@utility glass-lens {
+  @apply glass-base;
+  background-color: var(--glass-lens);
+  -webkit-backdrop-filter: blur(6px) saturate(200%);
+  backdrop-filter: blur(6px) saturate(200%);
+}
+
+/* Soft blur under the top bar where content scrolls beneath it */
+@utility scroll-edge-top {
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 80%, transparent), color-mix(in srgb, var(--bg) 35%, transparent));
+  -webkit-mask: linear-gradient(to bottom, #000 65%, transparent);
+  mask: linear-gradient(to bottom, #000 65%, transparent);
+}
+
+/* Accessibility: Reduce Transparency → solid materials; Increase Contrast → visible edges */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong,
+  .glass-card,
+  .glass-clear,
+  .glass-lens,
+  .scroll-edge-top {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: var(--surface) !important;
+  }
+  .glass-tint {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-image: none !important;
+    background-color: var(--brand) !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .glass,
+  .glass-strong,
+  .glass-card,
+  .glass-clear,
+  .glass-tint,
+  .glass-lens {
+    border-color: var(--ink) !important;
+    background-color: var(--surface);
   }
 }
 

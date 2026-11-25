@@ -19,8 +19,8 @@ export function SlowServerNotice() {
           exit={{ opacity: 0, y: -12 }}
           className="pointer-events-none fixed inset-x-0 top-3 z-[90] flex justify-center px-4 pt-safe"
         >
-          <p className="flex max-w-md items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm font-semibold text-bg shadow-xl">
-            <Spinner className="size-4 shrink-0" />
+          <p className="glass-strong flex max-w-md items-center gap-3 rounded-[1.5rem] px-4 py-3 text-sm font-semibold text-ink">
+            <Spinner className="size-4 shrink-0 text-primary" />
             {t('common.slowServer')}
           </p>
         </motion.div>

@@ -42,7 +42,7 @@ export function CycleStrip({ cycle, onSelectDay, selectedDate, highlightDates }:
                 aria-label={label}
                 aria-pressed={selectedDate === d.date || undefined}
                 className={cn(
-                  'flex min-w-11 cursor-pointer flex-col items-center gap-1 rounded-xl py-1 transition hover:bg-surface-2',
+                  'flex min-w-11 cursor-pointer flex-col items-center gap-1 rounded-xl py-1 transition hover:bg-ink/[0.05]',
                   selectedDate === d.date && 'bg-primary-soft ring-2 ring-primary',
                 )}
               >
