@@ -14,6 +14,7 @@ export const ruleGroup: Record<RuleCode, RuleKey | null> = {
   BIP_AVAILABLE: 'r2',
   BIP_ALTERNATE_WAIT: 'r2',
   CHANGE: 'r3',
+  BLEEDING_CHANGE: 'r3',
   PEAK_SIGN: 'r3',
   CHANGE_COUNT: 'r4',
   PEAK: 'peak',

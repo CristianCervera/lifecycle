@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { AlertCircle, CalendarDays, ChevronLeft, ChevronRight, Crown, Droplet, Heart, Lightbulb, Trash2 } from 'lucide-react';
+import { AlertCircle, RotateCcw, CalendarDays, ChevronLeft, ChevronRight, Crown, Droplet, Heart, Lightbulb, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { MonthCalendar, type DayMark } from '../../components/chart/MonthCalendar';
 import { Stamp } from '../../components/chart/Stamp';
@@ -101,10 +101,11 @@ function DailyLogForm({ date }: { date: string }) {
 
   const saved = useMemo<DayForm>(() => {
     if (!existing.data) return EMPTY_FORM;
-    const { bleeding, peak, intercourse, notes, symbol, sensationText, mucusText } = existing.data;
-    return { bleeding, peak, intercourse, notes: notes ?? '', symbol: symbol ?? null, sensationText: sensationText ?? '', mucusText: mucusText ?? '' };
+    const { bleeding, peak, intercourse, notes, symbol, sensationText, mucusText, startsCycle } = existing.data;
+    return { bleeding, peak, intercourse, notes: notes ?? '', symbol: symbol ?? null, sensationText: sensationText ?? '', mucusText: mucusText ?? '', startsCycle: !!startsCycle };
   }, [existing.data]);
-  const norm = (f: DayForm) => JSON.stringify({ ...f, notes: f.notes ?? '', sensationText: f.sensationText ?? '', mucusText: f.mucusText ?? '', symbol: f.symbol ?? null });
+  const norm = (f: DayForm) =>
+    JSON.stringify({ ...f, notes: f.notes ?? '', sensationText: f.sensationText ?? '', mucusText: f.mucusText ?? '', symbol: f.symbol ?? null, startsCycle: !!f.startsCycle });
   const dirty = norm(form) !== norm(saved);
 
   // Days saved before the text existed keep their stored values when no text is written
@@ -225,7 +226,7 @@ function DailyLogForm({ date }: { date: string }) {
                 checked={periodOn}
                 onChange={(on) => {
                   setPeriodOn(on);
-                  set('bleeding', on ? 'MODERATE' : 'NONE');
+                  setForm((f) => ({ ...f, bleeding: on ? 'MODERATE' : 'NONE', startsCycle: on ? f.startsCycle : false }));
                 }}
                 icon={<Droplet className="size-5" />}
               />
@@ -241,6 +242,15 @@ function DailyLogForm({ date }: { date: string }) {
                     title: t(`observation.bleeding.${v}`),
                     icon: v === 'SPOTTING' ? <Stamp stamp="NONE" symbol="SPOTTING" size="xs" decorative /> : <DropLevel level={i} />,
                   }))}
+                />
+              )}
+              {periodOn && form.bleeding !== 'SPOTTING' && (form.startsCycle || preview?.rule === 'BLEEDING_CHANGE') && (
+                <Toggle
+                  label={t('observation.bleeding.startsCycle')}
+                  hint={t('observation.bleeding.startsCycleHint')}
+                  checked={!!form.startsCycle}
+                  onChange={(v) => set('startsCycle', v)}
+                  icon={<RotateCcw className="size-5" />}
                 />
               )}
             </Card>

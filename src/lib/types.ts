@@ -32,6 +32,8 @@ export interface ObservationData {
   /** What she felt / saw, in her own words. */
   sensationText?: string | null;
   mucusText?: string | null;
+  /** Marked by hand as the first day of a period (e.g. the Peak was not recorded). */
+  startsCycle?: boolean;
   /** Stamp chosen by the woman; null/undefined = the one suggested by the rules. */
   symbol?: SymbolCode | null;
 }

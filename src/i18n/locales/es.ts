@@ -122,6 +122,8 @@ const es: Translation = {
       question: '¿Has notado algún sangrado?',
       toggle: 'Tengo la regla o sangrado',
       toggleHint: 'Actívalo para indicar el tipo de sangrado.',
+      startsCycle: 'Es la regla: empieza un ciclo nuevo',
+      startsCycleHint: 'Sin Cúspide en este ciclo, el sangrado no se considera regla. Márcalo solo si tu instructor confirma que lo es (por ejemplo, si la Cúspide no quedó registrada).',
       NONE: 'Ninguno',
       SPOTTING: 'Goteo',
       LIGHT: 'Leve',
@@ -333,6 +335,10 @@ const es: Translation = {
       BIP_AVAILABLE: { title: 'Regla 2 · Día de PBI', text: 'Tu Patrón Básico de Infertilidad se mantiene. Disponible por la noche, tras observar todo el día, y en días alternos.' },
       BIP_ALTERNATE_WAIT: { title: 'Regla 2 · Días alternos', text: 'Ayer hubo relación: el líquido seminal puede confundir la observación de hoy. Espera al día siguiente.' },
       CHANGE: { title: 'Regla 3 · Punto de cambio', text: 'Hay un cambio respecto a tu PBI (moco, sensación o sangrado). Considera estos días como fértiles.' },
+      BLEEDING_CHANGE: {
+        title: 'Regla 3 · Sangrado sin Cúspide previa',
+        text: 'No ha habido Cúspide en este ciclo, así que este sangrado no es regla y no empieza un ciclo nuevo: puede deberse a estrógenos altos y ser fértil.',
+      },
       CHANGE_COUNT: { title: 'Regla 4 · Cuenta {{count}} de 3', text: 'Ha vuelto tu PBI tras un cambio. Cuenta 3 días; la noche del 4.º día vuelven a aplicarse las reglas del PBI.' },
       PEAK_SIGN: { title: 'Signo de máxima fertilidad', text: 'Sensación resbaladiza o moco transparente y elástico. Si mañana cambia, hoy habrá sido el Día Cúspide.' },
       PEAK: { title: 'Regla de la Cúspide · Día Cúspide', text: 'Último día de sensación resbaladiza, el momento de máxima fertilidad. Cuenta los 3 días siguientes.' },
@@ -343,9 +349,9 @@ const es: Translation = {
     list: {
       r1: { title: '1.ª Regla de los Primeros Días', text: 'Durante la menstruación, evita las relaciones en los días de sangrado abundante.' },
       r2: { title: '2.ª Regla de los Primeros Días', text: 'En los días de tu Patrón Básico de Infertilidad (PBI), disponible por la noche y en días alternos.' },
-      r3: { title: '3.ª Regla de los Primeros Días', text: 'Ante un cambio del PBI (moco, sensación diferente o sangrado), evita las relaciones: posible fertilidad.' },
+      r3: { title: '3.ª Regla de los Primeros Días', text: 'Ante un cambio del PBI (moco, sensación diferente o sangrado, incluido el sangrado sin Cúspide previa), evita las relaciones: posible fertilidad.' },
       r4: { title: '4.ª Regla de los Primeros Días', text: 'Cuando vuelve el PBI tras un cambio, cuenta 3 días (1, 2, 3). La noche del 4.º día vuelven las reglas del PBI.' },
-      peak: { title: 'Regla de la Cúspide', text: 'La Cúspide es el último día resbaladizo. Cuenta 3 días (1, 2, 3); desde el 4.º día, disponible hasta la siguiente menstruación.' },
+      peak: { title: 'Regla de la Cúspide', text: 'La Cúspide es el último día resbaladizo. Cuenta 3 días (1, 2, 3); desde el 4.º día, disponible hasta la siguiente menstruación. Solo el sangrado posterior a la Cúspide es regla y empieza un ciclo nuevo.' },
     },
   },
   bipSettings: {

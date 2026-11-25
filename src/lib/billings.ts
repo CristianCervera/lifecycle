@@ -18,6 +18,7 @@ export const EMPTY_OBSERVATION: ObservationData = {
   sensationText: '',
   mucusText: '',
   symbol: null,
+  startsCycle: false,
 };
 
 import { buildCycles, DRY_BIP, type ObservationInput } from './billings-engine';
