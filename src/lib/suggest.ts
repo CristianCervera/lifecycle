@@ -84,3 +84,16 @@ export function suggestMucus(text: string): Mucus | null {
   if (f('none')) return 'NONE';
   return null;
 }
+
+/**
+ * When the description is not recognised, the stamp chosen by the woman tells how to
+ * interpret the day for the rules (it is her own reading of the day).
+ */
+export function categoriesFromSymbol(symbol: string | null | undefined): { sensation: Sensation; mucus: Mucus } | null {
+  if (!symbol) return null;
+  if (symbol === 'PEAK') return { sensation: 'SLIPPERY', mucus: 'CLEAR_STRETCHY' };
+  if (symbol === 'FERTILE' || symbol === 'FERTILE_SPOTTING') return { sensation: 'WET', mucus: 'CLOUDY_STRETCHY' };
+  if (symbol.startsWith('PEAK_DISCHARGE') || symbol.startsWith('DISCHARGE')) return { sensation: 'MOIST', mucus: 'STICKY' };
+  // BLEEDING, SPOTTING, DRY, DRY_n, PEAK_DRY_n
+  return { sensation: 'DRY', mucus: 'NONE' };
+}
