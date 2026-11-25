@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { InvitationLink } from '../../components/InvitationLink';
 import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
 import { SelectField, TextField } from '../../components/ui/Field';
@@ -21,6 +22,7 @@ export function InviteUserDialog({ open, onClose }: { open: boolean; onClose: ()
   const [locale, setLocale] = useState<Locale>(currentLanguage());
   const [role, setRole] = useState<Role>('USER');
   const [touched, setTouched] = useState(false);
+  const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
 
   const reset = () => {
     setEmail('');
@@ -28,6 +30,7 @@ export function InviteUserDialog({ open, onClose }: { open: boolean; onClose: ()
     setLastName('');
     setRole('USER');
     setTouched(false);
+    setFallbackUrl(null);
     invite.reset();
   };
 
@@ -46,7 +49,11 @@ export function InviteUserDialog({ open, onClose }: { open: boolean; onClose: ()
     invite.mutate(
       { email: email.trim(), firstName: firstName.trim(), lastName: lastName.trim(), locale, role },
       {
-        onSuccess: () => {
+        onSuccess: (res) => {
+          if (!res.emailSent && res.invitationUrl) {
+            setFallbackUrl(res.invitationUrl);
+            return;
+          }
           toast(t('admin.inviteSent', { email: email.trim() }));
           close();
         },
@@ -56,6 +63,14 @@ export function InviteUserDialog({ open, onClose }: { open: boolean; onClose: ()
 
   return (
     <Dialog open={open} onClose={close} title={t('admin.inviteTitle')} description={t('admin.inviteText')}>
+      {fallbackUrl ? (
+        <div className="flex flex-col gap-4">
+          <InvitationLink url={fallbackUrl} />
+          <Button onClick={close} className="self-end">
+            {t('admin.done')}
+          </Button>
+        </div>
+      ) : (
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         {invite.error ? (
           <p role="alert" className="rounded-2xl bg-accent-soft px-4 py-3 text-sm font-semibold text-accent">
@@ -96,6 +111,7 @@ export function InviteUserDialog({ open, onClose }: { open: boolean; onClose: ()
           </Button>
         </div>
       </form>
+      )}
     </Dialog>
   );
 }
