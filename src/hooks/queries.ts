@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { todayIso } from '../lib/dates';
 import type {
@@ -33,12 +33,37 @@ export const keys = {
 export const useCycles = () =>
   useQuery({ queryKey: keys.cycles, queryFn: () => api.get<CyclesResponse>(`/cycles?today=${todayIso()}`) });
 
-export const useObservation = (date: string) =>
-  useQuery({
+/** Observation of a day already present in the cached chart (undefined if the chart does not cover it). */
+function observationFromCycles(qc: QueryClient, date: string): Observation | null | undefined {
+  const data = qc.getQueryData<CyclesResponse>(keys.cycles);
+  for (const cycle of data?.cycles ?? []) {
+    if (date < cycle.startDate || date > cycle.endDate) continue;
+    return cycle.days.find((d) => d.date === date)?.observation ?? null;
+  }
+  return undefined;
+}
+
+export function useObservation(date: string) {
+  const qc = useQueryClient();
+  return useQuery({
     queryKey: [...keys.observations, date],
     queryFn: async () =>
       (await api.get<{ observations: Observation[] }>(`/observations?from=${date}&to=${date}`)).observations[0] ?? null,
+    // Instant render from the chart cache; refetched in the background only if that cache is stale.
+    initialData: () => observationFromCycles(qc, date),
+    initialDataUpdatedAt: () => qc.getQueryState(keys.cycles)?.dataUpdatedAt,
   });
+}
+
+/** Warms the cache of an admin's user page (called on hover / touch of a row). */
+export function prefetchAdminUser(qc: QueryClient, id: string) {
+  void qc.prefetchQuery({ queryKey: keys.adminUser(id), queryFn: () => api.get(`/admin/users/${id}`) });
+  void qc.prefetchQuery({ queryKey: [...keys.adminUser(id), 'cycles'], queryFn: () => api.get(`/admin/users/${id}/cycles?today=${todayIso()}`) });
+  void qc.prefetchQuery({
+    queryKey: [...keys.adminUser(id), 'feedback'],
+    queryFn: async () => (await api.get<{ feedback: FeedbackItem[] }>(`/admin/users/${id}/feedback`)).feedback,
+  });
+}
 
 export function useSaveObservation() {
   const qc = useQueryClient();

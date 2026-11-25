@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { MotionConfig } from 'motion/react';
 import { AuthProvider } from './auth/AuthProvider';
+import { SlowServerNotice } from './components/SlowServerNotice';
 import { ToastProvider } from './components/ui/Toast';
 import { useTheme } from './hooks/useTheme';
 import { ApiError } from './lib/api';
@@ -15,7 +16,8 @@ export function createQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 30_000,
+        // Data stays fresh for 1 min: going back and forth between routes does not refetch.
+        staleTime: 60_000,
         refetchOnWindowFocus: true,
         retry: (count, err) => !(err instanceof ApiError && err.status < 500) && count < 2,
       },
@@ -31,6 +33,7 @@ export function Providers({ children, client }: { children: ReactNode; client?: 
       <ToastProvider>
         <AuthProvider>
           <ThemeSync />
+          <SlowServerNotice />
           {children}
         </AuthProvider>
       </ToastProvider>

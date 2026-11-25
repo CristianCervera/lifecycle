@@ -25,6 +25,7 @@ const es: Translation = {
     daysAgo_other: 'hace {{count}} días',
     never: 'Nunca',
     language: 'Idioma',
+    slowServer: 'Conectando con el servidor… tras un rato sin uso puede tardar hasta un minuto.',
     disclaimer:
       'Lifecycle es una herramienta educativa para registrar las observaciones del Método de la Ovulación Billings. No sustituye la guía de un instructor cualificado ni el consejo médico.',
   },
