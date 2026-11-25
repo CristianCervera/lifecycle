@@ -4,7 +4,7 @@ import { BellRing, Share, SquarePlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useErrorMessage } from '../hooks/useErrorMessage';
 import { api } from '../lib/api';
-import { currentSubscription, pushSupport, subscribeThisDevice } from '../lib/push';
+import { currentSubscription, DEFAULT_REMINDER_TIME, deviceTimeZone, pushSupport, subscribeThisDevice } from '../lib/push';
 import { Button } from './ui/Button';
 import { Card, SectionTitle } from './ui/Card';
 import { Toggle } from './ui/Choice';
@@ -18,7 +18,7 @@ interface ReminderSettings {
   devices: number;
 }
 
-const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid';
+const timeZone = deviceTimeZone;
 
 /** Daily reminder with push notifications (Settings → users only). */
 export function ReminderSection() {
@@ -30,7 +30,7 @@ export function ReminderSection() {
   const settings = useQuery({ queryKey: ['reminders'], queryFn: () => api.get<ReminderSettings>('/reminders') });
   const [deviceOn, setDeviceOn] = useState<boolean | null>(null);
   const [permission, setPermission] = useState<NotificationPermission | 'n/a'>(() => ('Notification' in window ? Notification.permission : 'n/a'));
-  const [time, setTime] = useState('21:00');
+  const [time, setTime] = useState(DEFAULT_REMINDER_TIME);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {

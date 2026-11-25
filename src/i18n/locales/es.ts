@@ -445,6 +445,16 @@ const es: Translation = {
     iosStep2: 'Elige «Añadir a pantalla de inicio»',
     iosStep3: 'Abre Lifecycle desde el nuevo icono y vuelve aquí.',
   },
+  notifPrompt: {
+    title: 'Que no se te olvide registrar',
+    text: '¿Quieres que te avisemos cada noche a las {{time}} para que registres tu día, solo si todavía no lo has hecho?',
+    allow: 'Permitir notificaciones',
+    later: 'Ahora no',
+    gotIt: 'Entendido',
+    enabled: 'Te avisaremos cada noche a las {{time}}',
+    denied: 'No se han permitido las notificaciones. Puedes activarlas más tarde en Ajustes.',
+    settingsHint: 'Puedes cambiar la hora o desactivarlo cuando quieras en Ajustes → Recordatorio diario.',
+  },
   notFound: { title: 'Página no encontrada', cta: 'Ir al inicio' },
 };
 

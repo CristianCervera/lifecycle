@@ -443,6 +443,16 @@ const en = {
     iosStep2: 'Choose “Add to Home Screen”',
     iosStep3: 'Open Lifecycle from the new icon and come back here.',
   },
+  notifPrompt: {
+    title: 'Never forget to chart',
+    text: 'Do you want us to remind you every night at {{time}} to record your day, only if you have not recorded it yet?',
+    allow: 'Allow notifications',
+    later: 'Not now',
+    gotIt: 'Got it',
+    enabled: 'We will remind you every night at {{time}}',
+    denied: 'Notifications were not allowed. You can turn them on later in Settings.',
+    settingsHint: 'You can change the time or turn it off at any moment in Settings → Daily reminder.',
+  },
   notFound: { title: 'Page not found', cta: 'Go home' },
 };
 
