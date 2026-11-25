@@ -21,7 +21,7 @@ describe('<DailyLogPage />', () => {
     expect(sensation.querySelector('[aria-checked="true"]')).toHaveTextContent('Slippery');
     await userEvent.click(screen.getByRole('radio', { name: /Clear & stretchy/ }));
     await userEvent.click(screen.getByRole('switch', { name: /Intercourse/ }));
-    expect(screen.getAllByRole('img', { name: 'Mucus' })[0]).toBeInTheDocument();
+    expect(screen.getAllByRole('img', { name: 'Fertile' })[0]).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true));
@@ -32,6 +32,7 @@ describe('<DailyLogPage />', () => {
       peak: false,
       intercourse: true,
       notes: null,
+      symbol: null,
     });
     expect(await screen.findByText('Observation saved')).toBeInTheDocument();
   });

@@ -15,6 +15,7 @@ export const EMPTY_OBSERVATION: ObservationData = {
   peak: false,
   intercourse: false,
   notes: '',
+  symbol: null,
 };
 
 import { buildCycles, DRY_BIP, type ObservationInput } from './billings-engine';
