@@ -23,6 +23,7 @@ const en = {
     daysAgo_other: '{{count}} days ago',
     never: 'Never',
     language: 'Language',
+    slowServer: 'Connecting to the server… after a while without use it can take up to a minute.',
     disclaimer:
       'Lifecycle is an educational tool to record observations of the Billings Ovulation Method. It does not replace the guidance of a qualified instructor or medical advice.',
   },

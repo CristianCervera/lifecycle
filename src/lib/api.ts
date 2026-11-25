@@ -28,7 +28,37 @@ export const onUnauthorized = (fn: () => void) => {
   onSessionLost = fn;
 };
 
+// ---- Slow-request tracking (the free API instance can take ~1 min to wake up) ----
+const SLOW_AFTER_MS = 3000;
+let slowCount = 0;
+const slowListeners = new Set<() => void>();
+const setSlow = (delta: number) => {
+  slowCount += delta;
+  slowListeners.forEach((l) => l());
+};
+export const slowRequests = {
+  subscribe(listener: () => void) {
+    slowListeners.add(listener);
+    return () => slowListeners.delete(listener);
+  },
+  isSlow: () => slowCount > 0,
+};
+
 async function raw<T>(path: string, init: RequestInit = {}, auth = true): Promise<T> {
+  let flagged = false;
+  const timer = setTimeout(() => {
+    flagged = true;
+    setSlow(1);
+  }, SLOW_AFTER_MS);
+  try {
+    return await send<T>(path, init, auth);
+  } finally {
+    clearTimeout(timer);
+    if (flagged) setSlow(-1);
+  }
+}
+
+async function send<T>(path: string, init: RequestInit, auth: boolean): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   if (auth && accessToken) headers.set('Authorization', `Bearer ${accessToken}`);

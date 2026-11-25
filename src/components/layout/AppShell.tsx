@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation } from 'react-router';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { BookOpen, CalendarDays, LayoutDashboard, LogOut, Plus, Settings, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthProvider';
@@ -87,11 +87,10 @@ export function AppShell() {
         </header>
 
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-32 pt-6 sm:px-8 lg:pb-12 lg:pt-10">
-          <AnimatePresence mode="wait">
-            <motion.div key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
-              <Outlet />
-            </motion.div>
-          </AnimatePresence>
+          {/* Enter-only transition: the new route renders and starts fetching at once */}
+          <motion.div key={location.pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.14 }}>
+            <Outlet />
+          </motion.div>
         </main>
 
         {/* Mobile bottom navigation */}

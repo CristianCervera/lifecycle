@@ -8,7 +8,8 @@ import { Stamp } from '../../components/chart/Stamp';
 import { Button } from '../../components/ui/Button';
 import { Avatar, Badge, Card, PageHeader } from '../../components/ui/Card';
 import { SectionLoader } from '../../components/ui/Spinner';
-import { useAdminStats, useAdminUsers } from '../../hooks/queries';
+import { useQueryClient } from '@tanstack/react-query';
+import { prefetchAdminUser, useAdminStats, useAdminUsers } from '../../hooks/queries';
 import { cn } from '../../lib/cn';
 import { daysBetween, todayIso } from '../../lib/dates';
 import type { ManageableRole, ManagedUser, UserStatus } from '../../lib/types';
@@ -22,11 +23,16 @@ const statusTone = { ACTIVE: 'success', PENDING: 'primary', DISABLED: 'neutral' 
 function UserRow({ user, index, showInstructor }: { user: ManagedUser; index: number; showInstructor: boolean }) {
   const { t } = useTranslation();
   const isAdmin = user.role === 'ADMIN';
+  const qc = useQueryClient();
+  const prefetch = () => prefetchAdminUser(qc, user.id);
   const since = user.lastObservation ? daysBetween(todayIso(), user.lastObservation) : null;
   return (
     <motion.li initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 10) * 0.03 }}>
       <Link
         to={`/admin/users/${user.id}`}
+        onPointerEnter={prefetch}
+        onTouchStart={prefetch}
+        onFocus={prefetch}
         className="group flex items-center gap-4 rounded-3xl border border-line/70 bg-surface p-4 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5"
       >
         <Avatar name={`${user.firstName} ${user.lastName}`} />
