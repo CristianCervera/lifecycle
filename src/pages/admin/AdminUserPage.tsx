@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { CycleCard } from '../../components/chart/CycleCard';
 import { StampLegend } from '../../components/chart/Stamp';
 import { StatsGrid } from '../../components/chart/StatsGrid';
+import { BipSettings } from '../../components/BipSettings';
 import { FeedbackList } from '../../components/FeedbackList';
 import { InvitationLink } from '../../components/InvitationLink';
 import { Button } from '../../components/ui/Button';
@@ -167,6 +168,7 @@ function ChartSupervision({ user }: { user: User }) {
   return (
       <div className="grid gap-6 xl:grid-cols-[1fr_380px] xl:items-start">
         <section className="flex min-w-0 flex-col gap-4">
+        <BipSettings endpoint={`/admin/users/${user.id}/charting`} invalidate={[['admin', 'user', user.id]]} />
           {cycles.isLoading ? (
             <SectionLoader />
           ) : cycles.data && cycles.data.cycles.length > 0 ? (

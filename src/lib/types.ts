@@ -36,8 +36,8 @@ export interface Observation extends ObservationData {
   date: string;
 }
 
-export type Stamp = 'RED' | 'SPOTTING' | 'GREEN' | 'WHITE' | 'YELLOW' | 'NONE';
-export type Fertility = 'MENSTRUATION' | 'DRY' | 'POSSIBLY_FERTILE' | 'FERTILE' | 'INFERTILE' | 'UNKNOWN';
+export type { Bip, Fertility, RuleCode, Stamp } from './billings-engine';
+import type { Bip, Fertility, RuleCode, Stamp } from './billings-engine';
 
 export interface CycleDay {
   date: string;
@@ -46,8 +46,11 @@ export interface CycleDay {
   stamp: Stamp;
   fertility: Fertility;
   phase: 'MENSTRUAL' | 'PRE_PEAK' | 'PEAK' | 'POST_PEAK';
+  rule: RuleCode;
   isPeak: boolean;
   peakCount: number | null;
+  /** 1-2-3 count of BIP days after a change (Early Day Rule 4). */
+  changeCount: number | null;
 }
 
 export interface Cycle {
@@ -76,6 +79,8 @@ export interface CycleStats {
 export interface CyclesResponse {
   cycles: Cycle[];
   stats: CycleStats;
+  /** The user's Basic Infertile Pattern used to interpret the chart. */
+  bip: Bip;
 }
 
 export interface FeedbackItem {
