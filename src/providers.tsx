@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
+import { MotionConfig } from 'motion/react';
 import { AuthProvider } from './auth/AuthProvider';
 import { ToastProvider } from './components/ui/Toast';
 import { useTheme } from './hooks/useTheme';
@@ -26,12 +27,14 @@ export function Providers({ children, client }: { children: ReactNode; client?: 
   const [queryClient] = useState(() => client ?? createQueryClient());
   return (
     <QueryClientProvider client={queryClient}>
+      <MotionConfig reducedMotion="user">
       <ToastProvider>
         <AuthProvider>
           <ThemeSync />
           {children}
         </AuthProvider>
       </ToastProvider>
+      </MotionConfig>
     </QueryClientProvider>
   );
 }

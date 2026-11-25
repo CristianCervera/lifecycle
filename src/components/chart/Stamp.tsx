@@ -16,7 +16,7 @@ const styles: Record<StampType, string> = {
     'bg-stamp-white border-2 border-stamp-red text-stamp-red [background-image:radial-gradient(var(--stamp-red)_1.2px,transparent_1.6px)] [background-size:6px_6px]',
   GREEN: 'bg-stamp-green text-white',
   WHITE: 'bg-stamp-white border-2 border-stamp-white-line text-primary',
-  YELLOW: 'bg-stamp-yellow text-[#5a4300]',
+  YELLOW: 'bg-stamp-yellow border-2 border-stamp-yellow-line text-[#4a3700]',
   NONE: 'border-2 border-dashed border-line text-muted bg-transparent',
 };
 

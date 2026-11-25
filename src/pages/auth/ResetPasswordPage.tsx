@@ -40,7 +40,7 @@ export function ResetPasswordPage() {
         <p className="rounded-2xl bg-primary-soft p-4 font-semibold text-primary" role="status">
           {t('auth.resetDone')}
         </p>
-        <Link to="/login" className="font-semibold text-primary hover:underline">
+        <Link to="/login" className="inline-flex min-h-11 items-center justify-center font-semibold text-primary hover:underline">
           {t('auth.backToLogin')}
         </Link>
       </div>

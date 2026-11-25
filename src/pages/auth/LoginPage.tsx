@@ -45,7 +45,7 @@ export function LoginPage() {
       ) : null}
       <TextField label={t('auth.email')} type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       <PasswordField label={t('auth.password')} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-      <Link to="/forgot-password" className="-mt-2 self-end text-sm font-semibold text-primary hover:underline">
+      <Link to="/forgot-password" className="-mt-3 -mr-2 inline-flex min-h-11 items-center self-end rounded-full px-2 text-sm font-semibold text-primary hover:underline">
         {t('auth.forgot')}
       </Link>
       <Button type="submit" size="lg" block loading={loading} disabled={!email || !password}>

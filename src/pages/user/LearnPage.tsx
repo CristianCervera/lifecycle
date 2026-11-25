@@ -16,7 +16,7 @@ export function LearnPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t('learn.title')} subtitle={t('learn.subtitle')} />
-      <Card className="bg-gradient-to-br from-primary to-accent text-white">
+      <Card className="border-0 bg-brand-gradient text-white">
         <p className="text-lg leading-relaxed">{t('learn.intro')}</p>
       </Card>
 

@@ -77,7 +77,7 @@ export function Segmented<T extends string>({ label, value, onChange, options }:
           aria-checked={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'relative rounded-full px-4 py-1.5 text-sm font-semibold transition-colors cursor-pointer',
+            'relative min-h-11 min-w-11 rounded-full px-4 text-sm font-semibold transition-colors cursor-pointer',
             o.value === value ? 'text-on-primary' : 'text-muted hover:text-ink',
           )}
         >

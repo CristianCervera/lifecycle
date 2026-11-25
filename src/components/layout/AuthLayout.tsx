@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '../LanguageSwitcher';
 import { Wordmark } from '../ui/Logo';
@@ -13,8 +13,9 @@ const HERO_STAMPS = [
 ];
 
 function HeroOrbit() {
+  const reduceMotion = useReducedMotion();
   return (
-    <motion.svg viewBox="0 0 400 400" className="w-full max-w-md" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 120, ease: 'linear' }} aria-hidden="true">
+    <motion.svg viewBox="0 0 400 400" className="w-full max-w-md" animate={reduceMotion ? undefined : { rotate: 360 }} transition={{ repeat: Infinity, duration: 120, ease: 'linear' }} aria-hidden="true">
       {HERO_STAMPS.map((fill, i) => {
         const a = (i / HERO_STAMPS.length) * Math.PI * 2 - Math.PI / 2;
         const x = 200 + 150 * Math.cos(a);
@@ -47,7 +48,7 @@ export function AuthLayout() {
   const { t } = useTranslation();
   return (
     <div className="grid min-h-dvh bg-aurora lg:grid-cols-[1.1fr_1fr]">
-      <section className="relative hidden overflow-hidden bg-gradient-to-br from-[#4a1d43] via-[#6d2e63] to-[#e0607e] p-12 text-white lg:flex lg:flex-col">
+      <section className="relative hidden overflow-hidden bg-[linear-gradient(140deg,#0f3242_0%,#1e536e_45%,#2e7f99_100%)] p-12 text-white lg:flex lg:flex-col">
         <Wordmark className="[&_span]:text-white" />
         <div className="flex flex-1 items-center justify-center">
           <HeroOrbit />
@@ -55,7 +56,7 @@ export function AuthLayout() {
         <h2 className="font-display text-4xl font-bold leading-tight">
           {t('auth.heroTitle')}
           <br />
-          <span className="text-[#fde7c8]">{t('auth.heroTitleAccent')}</span>
+          <span className="text-[#f6d7a7]">{t('auth.heroTitleAccent')}</span>
         </h2>
         <p className="mt-4 max-w-md text-white/80">{t('auth.heroText')}</p>
       </section>

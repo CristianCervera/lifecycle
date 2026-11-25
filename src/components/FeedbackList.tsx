@@ -28,7 +28,7 @@ export function FeedbackList({ items, onMarkRead, showReadState }: FeedbackListP
             </div>
             <p className="whitespace-pre-line text-sm leading-relaxed">{f.body}</p>
             {onMarkRead && !f.readAt && (
-              <button onClick={() => onMarkRead(f.id)} className="mt-2 text-xs font-bold text-primary hover:underline">
+              <button onClick={() => onMarkRead(f.id)} className="-mb-2 -ml-2 mt-1 inline-flex min-h-11 items-center rounded-full px-2 text-xs font-bold text-primary hover:underline">
                 {t('today.markRead')}
               </button>
             )}

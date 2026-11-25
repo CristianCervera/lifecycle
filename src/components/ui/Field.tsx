@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/cn';
 
 const inputClass =
-  'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-[15px] text-ink placeholder:text-muted/70 transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 aria-[invalid=true]:border-accent';
+  'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 aria-[invalid=true]:border-accent';
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -66,7 +66,7 @@ export const PasswordField = forwardRef<HTMLInputElement, FieldProps>(function P
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
-          className="absolute inset-y-0 right-1 my-auto grid size-10 place-items-center rounded-full text-muted hover:text-ink"
+          className="absolute inset-y-0 right-0.5 my-auto grid size-11 place-items-center rounded-full text-muted hover:text-ink"
           aria-label={visible ? t('auth.hidePassword') : t('auth.showPassword')}
         >
           {visible ? <EyeOff className="size-4.5" /> : <Eye className="size-4.5" />}

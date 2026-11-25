@@ -22,13 +22,13 @@ export function CycleStrip({ cycle, onSelectDay, selectedDate, highlightDates }:
   }, [cycle.isCurrent, cycle.length]);
 
   return (
-    <ol ref={ref} className="scrollbar-none -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 pt-2">
+    <ol ref={ref} className="scrollbar-none -mx-1 flex gap-0.5 overflow-x-auto px-1 pb-1 pt-2">
       {cycle.days.map((d) => {
         const content = (
           <>
-            <span className="text-[10px] font-bold text-muted">{d.dayOfCycle}</span>
+            <span className="text-[11px] font-bold text-muted">{d.dayOfCycle}</span>
             <Stamp stamp={d.stamp} size="sm" isPeak={d.isPeak} peakCount={d.peakCount} intercourse={d.observation?.intercourse} />
-            <span className="text-[10px] text-muted">{formatDate(d.date, 'd', i18n.language)}</span>
+            <span className="text-[11px] text-muted">{formatDate(d.date, 'd', i18n.language)}</span>
             {highlightDates?.has(d.date) && <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />}
           </>
         );
@@ -42,14 +42,14 @@ export function CycleStrip({ cycle, onSelectDay, selectedDate, highlightDates }:
                 aria-label={label}
                 aria-pressed={selectedDate === d.date || undefined}
                 className={cn(
-                  'flex cursor-pointer flex-col items-center gap-1 rounded-xl px-0.5 py-1 transition hover:bg-surface-2',
+                  'flex min-w-11 cursor-pointer flex-col items-center gap-1 rounded-xl py-1 transition hover:bg-surface-2',
                   selectedDate === d.date && 'bg-primary-soft ring-2 ring-primary',
                 )}
               >
                 {content}
               </button>
             ) : (
-              <div className="flex flex-col items-center gap-1 px-0.5 py-1">{content}</div>
+              <div className="flex min-w-11 flex-col items-center gap-1 py-1">{content}</div>
             )}
           </li>
         );

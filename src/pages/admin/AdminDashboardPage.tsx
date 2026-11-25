@@ -74,7 +74,7 @@ export function AdminDashboardPage() {
   }, [users.data, query, filter]);
 
   const cards = [
-    { label: t('admin.stats.total'), value: stats.data?.totalUsers, icon: Users, className: 'from-primary to-accent text-white' },
+    { label: t('admin.stats.total'), value: stats.data?.totalUsers, icon: Users, className: 'bg-brand-gradient text-white' },
     { label: t('admin.stats.active'), value: stats.data?.activeUsers, icon: UserCheck },
     { label: t('admin.stats.pending'), value: stats.data?.pendingUsers, icon: Clock },
     { label: t('admin.stats.charting'), value: stats.data?.chartingThisWeek, icon: Activity },
@@ -99,7 +99,7 @@ export function AdminDashboardPage() {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: i * 0.05 }}
-            className={cn('rounded-3xl border border-line/60 bg-surface p-4', c.className && `border-0 bg-gradient-to-br ${c.className}`)}
+            className={cn('rounded-3xl border border-line/60 bg-surface p-4', c.className && `border-0 ${c.className}`)}
           >
             <c.icon className={cn('mb-3 size-5', c.className ? 'text-white/80' : 'text-primary')} />
             <dt className={cn('text-xs font-semibold', c.className ? 'text-white/80' : 'text-muted')}>{c.label}</dt>
@@ -117,7 +117,7 @@ export function AdminDashboardPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('admin.searchPlaceholder')}
-            className="w-full rounded-full border border-line bg-surface py-3 pl-11 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
+            className="w-full rounded-full border border-line bg-surface min-h-11 py-3 pl-11 pr-4 text-base focus:border-primary sm:text-sm focus:outline-none focus:ring-4 focus:ring-primary/15"
           />
         </label>
         <div className="scrollbar-none flex gap-1.5 overflow-x-auto">
@@ -127,7 +127,7 @@ export function AdminDashboardPage() {
               onClick={() => setFilter(f)}
               aria-pressed={filter === f}
               className={cn(
-                'shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition',
+                'min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition',
                 filter === f ? 'bg-ink text-bg' : 'bg-surface text-muted hover:text-ink',
               )}
             >

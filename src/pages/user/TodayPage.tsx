@@ -68,7 +68,7 @@ export function TodayPage() {
         <SectionLoader />
       ) : !current ? (
         <Card className="flex flex-col items-center gap-4 py-12 text-center">
-          <motion.span initial={{ scale: 0.6, rotate: -10 }} animate={{ scale: 1, rotate: 0 }} className="grid size-20 place-items-center rounded-[1.75rem] bg-gradient-to-br from-primary to-accent text-white shadow-xl shadow-accent/30">
+          <motion.span initial={{ scale: 0.6, rotate: -10 }} animate={{ scale: 1, rotate: 0 }} className="grid size-20 place-items-center rounded-[1.75rem] bg-brand-gradient text-white shadow-xl shadow-brand/30">
             <Sparkles className="size-9" />
           </motion.span>
           <h2 className="font-display text-2xl font-bold">{t('today.noCycleTitle')}</h2>
@@ -101,7 +101,7 @@ export function TodayPage() {
 
           <div className="flex min-w-0 flex-col gap-6">
             <Card className="relative overflow-hidden">
-              <div className="absolute -right-10 -top-10 size-36 rounded-full bg-accent-soft blur-2xl" aria-hidden="true" />
+              <div className="absolute -right-10 -top-10 size-36 rounded-full bg-primary-soft blur-2xl" aria-hidden="true" />
               <div className="relative flex gap-4">
                 <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-on-primary">
                   <Droplets className="size-6" />
@@ -117,7 +117,7 @@ export function TodayPage() {
               <div className="mb-4 flex items-center justify-between">
                 <SectionTitle>{t('today.todayEntry')}</SectionTitle>
                 {todayDay?.observation && (
-                  <Link to={`/log/${today}`} className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
+                  <Link to={`/log/${today}`} className="-my-2 -mr-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-bold text-primary hover:underline">
                     <PenLine className="size-4" /> {t('today.editToday')}
                   </Link>
                 )}
@@ -139,14 +139,14 @@ export function TodayPage() {
             <Card>
               <div className="mb-3 flex items-center justify-between">
                 <SectionTitle>{t('today.lastDays')}</SectionTitle>
-                <Link to="/chart" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
+                <Link to="/chart" className="-my-2 -mr-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-bold text-primary hover:underline">
                   {t('today.viewChart')} <ArrowRight className="size-4" />
                 </Link>
               </div>
-              <ol className="flex justify-between gap-1">
+              <ol className="-mx-2 flex justify-between sm:mx-0 sm:gap-1">
                 {current.days.slice(-7).map((d) => (
                   <li key={d.date}>
-                    <Link to={`/log/${d.date}`} className="flex flex-col items-center gap-1 rounded-xl px-0.5 py-1 hover:bg-surface-2 sm:p-1" aria-label={formatDate(d.date, 'PPPP', i18n.language)}>
+                    <Link to={`/log/${d.date}`} className="flex min-w-11 flex-col items-center gap-1 rounded-xl py-1 hover:bg-surface-2 sm:p-1" aria-label={formatDate(d.date, 'PPPP', i18n.language)}>
                       <span className="text-[11px] font-semibold capitalize text-muted">{formatDate(d.date, 'EEEEEE', i18n.language)}</span>
                       <Stamp stamp={d.stamp} size="sm" className="sm:size-10 sm:rounded-xl sm:text-sm" isPeak={d.isPeak} peakCount={d.peakCount} intercourse={d.observation?.intercourse} decorative />
                       <span className="text-[11px] text-muted">{d.dayOfCycle}</span>
