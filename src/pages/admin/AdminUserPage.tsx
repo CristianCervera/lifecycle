@@ -194,7 +194,7 @@ function ChartSupervision({ user }: { user: User }) {
         <Card className="flex flex-col gap-4 xl:sticky xl:top-10">
           <SectionTitle>{t('admin.feedback')}</SectionTitle>
           {selectedDay?.observation && (
-            <div className="rounded-2xl bg-surface-2 p-3 text-xs">
+            <div className="rounded-2xl bg-ink/[0.04] p-3 text-xs dark:bg-white/[0.05]">
               <p className="mb-1 font-bold">{formatDate(selectedDay.date, 'PPPP', i18n.language)}</p>
               <p>
                 {t(`observation.sensation.${selectedDay.observation.sensation}.title`)} · {t(`observation.mucus.${selectedDay.observation.mucus}.title`)} ·{' '}
@@ -225,7 +225,7 @@ function ChartSupervision({ user }: { user: User }) {
               onChange={(e) => setMessage(e.target.value)}
               maxLength={2000}
               placeholder={t('admin.feedbackPlaceholder', { name: user.firstName })}
-              className="min-h-24 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-base sm:text-sm focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
+              className="min-h-24 w-full rounded-2xl border border-[var(--glass-edge)] bg-[var(--glass-bg-strong)] px-4 py-3 text-base shadow-[inset_0_1px_2px_rgba(16,50,66,0.08)] focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 sm:text-sm"
             />
             <Button type="submit" size="sm" className="self-end" loading={actions.sendFeedback.isPending} disabled={!message.trim()}>
               <Send className="size-4" /> {t('admin.send')}
@@ -256,7 +256,7 @@ function AssignedUsers({ instructorId }: { instructorId: string }) {
         <ul className="flex flex-col gap-2">
           {users.data.map((u) => (
             <li key={u.id}>
-              <Link to={`/admin/users/${u.id}`} className="flex min-h-11 items-center gap-3 rounded-2xl p-2 hover:bg-surface-2">
+              <Link to={`/admin/users/${u.id}`} className="flex min-h-11 items-center gap-3 rounded-[1.25rem] p-2 hover:bg-ink/[0.04]">
                 <Avatar name={`${u.firstName} ${u.lastName}`} className="size-10 text-sm" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">

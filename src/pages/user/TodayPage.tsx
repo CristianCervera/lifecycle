@@ -68,7 +68,7 @@ export function TodayPage() {
         <SectionLoader />
       ) : !current ? (
         <Card className="flex flex-col items-center gap-4 py-12 text-center">
-          <motion.span initial={{ scale: 0.6, rotate: -10 }} animate={{ scale: 1, rotate: 0 }} className="grid size-20 place-items-center rounded-[1.75rem] bg-brand-gradient text-white shadow-xl shadow-brand/30">
+          <motion.span initial={{ scale: 0.6, rotate: -10 }} animate={{ scale: 1, rotate: 0 }} className="glass-tint grid size-20 place-items-center rounded-full">
             <Sparkles className="size-9" />
           </motion.span>
           <h2 className="font-display text-2xl font-bold">{t('today.noCycleTitle')}</h2>
@@ -103,7 +103,7 @@ export function TodayPage() {
             <Card className="relative overflow-hidden">
               <div className="absolute -right-10 -top-10 size-36 rounded-full bg-primary-soft blur-2xl" aria-hidden="true" />
               <div className="relative flex gap-4">
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-on-primary">
+                <span className="glass-tint grid size-12 shrink-0 place-items-center rounded-full">
                   <Droplets className="size-6" />
                 </span>
                 <div>
@@ -146,7 +146,7 @@ export function TodayPage() {
               <ol className="-mx-2 flex justify-between sm:mx-0 sm:gap-1">
                 {current.days.slice(-7).map((d) => (
                   <li key={d.date}>
-                    <Link to={`/log/${d.date}`} className="flex min-w-11 flex-col items-center gap-1 rounded-xl py-1 hover:bg-surface-2 sm:p-1" aria-label={formatDate(d.date, 'PPPP', i18n.language)}>
+                    <Link to={`/log/${d.date}`} className="flex min-w-11 flex-col items-center gap-1 rounded-xl py-1 hover:bg-ink/[0.05] sm:p-1" aria-label={formatDate(d.date, 'PPPP', i18n.language)}>
                       <span className="text-[11px] font-semibold capitalize text-muted">{formatDate(d.date, 'EEEEEE', i18n.language)}</span>
                       <Stamp stamp={d.stamp} size="sm" className="sm:size-10 sm:rounded-xl sm:text-sm" isPeak={d.isPeak} peakCount={d.peakCount} intercourse={d.observation?.intercourse} decorative />
                       <span className="text-[11px] text-muted">{d.dayOfCycle}</span>

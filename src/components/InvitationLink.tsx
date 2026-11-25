@@ -28,7 +28,7 @@ export function InvitationLink({ url }: { url: string }) {
         value={url}
         aria-label={t('admin.invitationLink')}
         onFocus={(e) => e.currentTarget.select()}
-        className="w-full rounded-xl border border-line bg-surface px-3 py-2 font-mono text-xs"
+        className="w-full rounded-xl border border-[var(--glass-edge)] bg-[var(--glass-bg-strong)] px-3 py-2 font-mono text-base sm:text-xs"
       />
       <Button type="button" size="sm" variant="secondary" onClick={() => void copy()} className="self-start">
         {copied ? <Check className="size-4" /> : <Copy className="size-4" />}

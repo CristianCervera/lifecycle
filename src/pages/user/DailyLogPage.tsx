@@ -92,11 +92,11 @@ function DailyLogForm({ date }: { date: string }) {
   const label = date === today ? t('common.today') : date === shiftIso(today, -1) ? t('common.yesterday') : null;
 
   return (
-    <div className="pb-28 lg:pb-0">
+    <div className="pb-16 lg:pb-0">
       <header className="mb-6 flex items-center justify-between gap-3">
         <button
           onClick={() => navigate(`/log/${shiftIso(date, -1)}`)}
-          className="grid size-11 place-items-center rounded-full border border-line bg-surface hover:bg-surface-2"
+          className="glass-clear grid size-11 place-items-center rounded-full active:scale-105"
           aria-label={t('log.previousDay')}
         >
           <ChevronLeft className="size-5" />
@@ -111,7 +111,7 @@ function DailyLogForm({ date }: { date: string }) {
         <button
           onClick={() => navigate(`/log/${shiftIso(date, 1)}`)}
           disabled={date >= today}
-          className="grid size-11 place-items-center rounded-full border border-line bg-surface hover:bg-surface-2 disabled:opacity-30"
+          className="glass-clear grid size-11 place-items-center rounded-full active:scale-105 disabled:opacity-30"
           aria-label={t('log.nextDay')}
         >
           <ChevronRight className="size-5" />
@@ -186,8 +186,8 @@ function DailyLogForm({ date }: { date: string }) {
           {/* Preview + actions: sticky bar on mobile, side panel on desktop */}
           <aside
             className={cn(
-              'fixed inset-x-3 bottom-24 z-30 flex items-center gap-3 rounded-[1.75rem] border border-line/60 bg-surface/90 p-3 shadow-2xl backdrop-blur-xl',
-              'lg:sticky lg:top-10 lg:inset-auto lg:flex-col lg:items-stretch lg:gap-5 lg:p-6',
+              'glass-strong fixed inset-x-3 bottom-[max(env(safe-area-inset-bottom),0.75rem)] z-30 flex items-center gap-3 rounded-full p-2',
+              'lg:sticky lg:top-10 lg:inset-auto lg:flex-col lg:items-stretch lg:gap-5 lg:rounded-[2rem] lg:p-6',
             )}
           >
             <div className="flex items-center gap-3 lg:flex-col lg:text-center">
@@ -207,7 +207,7 @@ function DailyLogForm({ date }: { date: string }) {
                 <span className="hidden lg:inline">{t('log.deleteEntry')}</span>
               </Button>
             )}
-            <p className="hidden items-start gap-2 rounded-2xl bg-surface-2 p-3 text-xs text-muted lg:flex">
+            <p className="hidden items-start gap-2 rounded-2xl bg-ink/[0.04] p-3 text-xs text-muted lg:flex">
               <Lightbulb className="size-4 shrink-0 text-primary" /> {t('log.tip')}
             </p>
           </aside>

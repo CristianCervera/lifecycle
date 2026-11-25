@@ -33,7 +33,7 @@ function UserRow({ user, index, showInstructor }: { user: ManagedUser; index: nu
         onPointerEnter={prefetch}
         onTouchStart={prefetch}
         onFocus={prefetch}
-        className="group flex items-center gap-4 rounded-3xl border border-line/70 bg-surface p-4 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5"
+        className="glass-card group flex items-center gap-4 rounded-[1.75rem] p-4 transition-transform hover:-translate-y-0.5 active:scale-[0.99]"
       >
         <Avatar name={`${user.firstName} ${user.lastName}`} />
         <div className="min-w-0 flex-1">
@@ -104,7 +104,7 @@ export function AdminDashboardPage() {
   }, [users.data, query, filter, roleFilter]);
 
   const cards = [
-    { label: t('admin.stats.total'), value: stats.data?.totalUsers, icon: Users, className: 'bg-brand-gradient text-white' },
+    { label: t('admin.stats.total'), value: stats.data?.totalUsers, icon: Users, className: 'glass-tint' },
     isSuper
       ? { label: t('admin.stats.admins'), value: stats.data?.totalAdmins, icon: GraduationCap }
       : { label: t('admin.stats.active'), value: stats.data?.activeUsers, icon: UserCheck },
@@ -131,7 +131,7 @@ export function AdminDashboardPage() {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: i * 0.05 }}
-            className={cn('rounded-3xl border border-line/60 bg-surface p-4', c.className && `border-0 ${c.className}`)}
+            className={cn('rounded-[1.75rem] p-4', c.className ?? 'glass-card')}
           >
             <c.icon className={cn('mb-3 size-5', c.className ? 'text-white/80' : 'text-primary')} />
             <dt className={cn('text-xs font-semibold', c.className ? 'text-white/80' : 'text-muted')}>{c.label}</dt>
@@ -149,7 +149,7 @@ export function AdminDashboardPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('admin.searchPlaceholder')}
-            className="w-full rounded-full border border-line bg-surface min-h-11 py-3 pl-11 pr-4 text-base focus:border-primary sm:text-sm focus:outline-none focus:ring-4 focus:ring-primary/15"
+            className="glass-clear min-h-11 w-full rounded-full py-3 pl-11 pr-4 text-base focus:outline-none focus:ring-4 focus:ring-primary/20 sm:text-sm"
           />
         </label>
         {isSuper && (
@@ -158,7 +158,7 @@ export function AdminDashboardPage() {
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value as RoleFilter)}
-              className="min-h-11 rounded-full border border-line bg-surface px-4 text-base font-semibold sm:text-sm"
+              className="glass-clear min-h-11 rounded-full px-4 text-base font-semibold sm:text-sm"
             >
               {(['all', 'ADMIN', 'USER'] as const).map((r) => (
                 <option key={r} value={r}>
@@ -176,7 +176,7 @@ export function AdminDashboardPage() {
               aria-pressed={filter === f}
               className={cn(
                 'min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition',
-                filter === f ? 'bg-ink text-bg' : 'bg-surface text-muted hover:text-ink',
+                filter === f ? 'glass-tint' : 'glass-clear text-muted hover:text-ink',
               )}
             >
               {t(`admin.filters.${f}`)}

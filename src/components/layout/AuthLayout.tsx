@@ -63,11 +63,13 @@ export function AuthLayout() {
 
       <section className="flex flex-col px-5 pb-8 pt-[max(env(safe-area-inset-top),1.25rem)] sm:px-10">
         <div className="flex items-center justify-between">
-          <Wordmark className="lg:invisible" />
+          <span className="glass-clear inline-flex items-center rounded-full py-1.5 pl-1.5 pr-4 lg:invisible">
+            <Wordmark className="[&_svg]:size-8 [&_span]:text-lg" />
+          </span>
           <LanguageSwitcher />
         </div>
         <div className="flex flex-1 items-center justify-center py-10">
-          <motion.div className="w-full max-w-sm" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+          <motion.div className="glass-card w-full max-w-md rounded-[2.25rem] p-6 sm:p-8" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
             <Outlet />
           </motion.div>
         </div>

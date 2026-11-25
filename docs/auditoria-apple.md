@@ -32,3 +32,13 @@ Fecha: 25/11/2026 · Revisión sobre iPhone 13 (390×844) emulado, en todas las 
 ## Cómo repetir la auditoría
 
 Con la app en marcha, el script de Playwright mide en cada pantalla: objetivos táctiles < 44 pt, campos < 16 px, texto < 11 px y desbordamiento horizontal. Los contrastes se calcularon con la fórmula de luminancia relativa de WCAG 2.x sobre los tokens de `src/index.css`.
+
+## Liquid Glass (actualización)
+
+Aspecto basado en el lenguaje Liquid Glass de Apple (iOS 26 y posteriores):
+
+- **Materiales** (`src/index.css`): `glass` / `glass-strong` (barras, hojas, avisos: desenfoque + saturación), `glass-card` (contenedores de contenido, translúcido sin desenfoque para un scroll fluido), `glass-clear` (controles secundarios), `glass-tint` (acciones principales con el color #1E536E) y `glass-lens` (selección que se desliza). Todos tienen borde de luz y un reflejo especular que sigue al dedo o al ratón.
+- **Navegación**: barra de pestañas flotante en cápsula con lente animada que se compacta al hacer scroll; botón de acción separado; barra lateral flotante en escritorio; cabecera transparente con difuminado del contenido que pasa por debajo; en vistas de edición se oculta la barra de pestañas y aparece «Volver».
+- **Controles**: cápsulas y esquinas concéntricas, ligera expansión al pulsar, interruptor estilo iOS con «gota» que se estira.
+- **Accesibilidad**: con «Reducir transparencia» los materiales pasan a ser opacos; con «Aumentar contraste» se refuerzan los bordes; con «Reducir movimiento» se desactivan el reflejo dinámico y las animaciones.
+- Revalidado: objetivos táctiles ≥ 44 pt, campos de 16 px, texto ≥ 11 px y sin desbordamiento en todas las pantallas.

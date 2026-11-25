@@ -13,12 +13,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants: Record<Variant, string> = {
-  primary:
-    'bg-primary text-on-primary shadow-[0_8px_24px_-8px_var(--glow)] hover:brightness-110 active:brightness-95',
-  secondary: 'bg-surface text-ink border border-line hover:bg-surface-2',
-  soft: 'bg-primary-soft text-primary hover:brightness-95',
-  ghost: 'text-ink hover:bg-surface-2',
-  danger: 'bg-accent-soft text-accent hover:brightness-95',
+  primary: 'glass-tint hover:brightness-110',
+  secondary: 'glass-clear text-ink hover:brightness-105',
+  soft: 'glass-clear text-primary hover:brightness-105',
+  ghost: 'text-ink hover:bg-ink/5',
+  danger: 'glass-clear text-accent hover:brightness-105',
 };
 
 const sizes: Record<Size, string> = {
@@ -35,7 +34,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       className={cn(
-        'inline-flex items-center justify-center rounded-full font-semibold transition-all duration-200 disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none',
+        // Liquid Glass press feedback: the control swells slightly under the finger
+        'inline-flex items-center justify-center rounded-full font-semibold transition-[transform,filter,opacity] duration-200 active:scale-[1.04] disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none',
         variants[variant],
         sizes[size],
         block && 'w-full',

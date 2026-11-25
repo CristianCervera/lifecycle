@@ -4,7 +4,7 @@ import { cn } from '../../lib/cn';
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('rounded-3xl border border-line/70 bg-surface p-5 shadow-[0_1px_0_rgba(0,0,0,0.02),0_12px_32px_-20px_rgba(60,20,60,0.25)]', className)}
+      className={cn('glass-card rounded-[1.75rem] p-5', className)}
       {...props}
     />
   );
@@ -16,7 +16,7 @@ export function SectionTitle({ className, ...props }: HTMLAttributes<HTMLHeading
 
 export function Badge({ className, tone = 'neutral', ...props }: HTMLAttributes<HTMLSpanElement> & { tone?: 'neutral' | 'primary' | 'accent' | 'success' }) {
   const tones = {
-    neutral: 'bg-surface-2 text-muted',
+    neutral: 'bg-ink/8 text-muted',
     primary: 'bg-primary-soft text-primary',
     accent: 'bg-accent-soft text-accent',
     success: 'bg-stamp-green/15 text-stamp-green',

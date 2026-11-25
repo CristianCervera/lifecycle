@@ -30,9 +30,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.96 }}
               role="status"
-              className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-bg shadow-xl"
+              className="glass-strong pointer-events-auto flex items-center gap-2.5 rounded-full px-4 py-2.5 text-sm font-semibold text-ink"
             >
-              {t.tone === 'success' ? <CheckCircle2 className="size-4.5 text-stamp-green" /> : <AlertCircle className="size-4.5 text-accent" />}
+              {t.tone === 'success' ? <CheckCircle2 className="size-4.5 text-[#2f7d57] dark:text-stamp-green" /> : <AlertCircle className="size-4.5 text-accent" />}
               {t.message}
             </motion.div>
           ))}

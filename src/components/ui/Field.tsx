@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/cn';
 
 const inputClass =
-  'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 aria-[invalid=true]:border-accent';
+  'w-full rounded-2xl border border-[var(--glass-edge)] bg-[var(--glass-bg-strong)] px-4 py-3 text-base text-ink shadow-[inset_0_1px_2px_rgba(16,50,66,0.08)] backdrop-blur-md placeholder:text-muted/80 transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 aria-[invalid=true]:border-accent';
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;

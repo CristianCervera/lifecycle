@@ -53,7 +53,7 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
           <motion.div
-            className="absolute inset-0 bg-ink/40 backdrop-blur-sm"
+            className="absolute inset-0 bg-[var(--scrim)] backdrop-blur-[3px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -64,13 +64,13 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[2rem] bg-surface p-6 pb-safe shadow-2xl sm:max-w-lg sm:rounded-[2rem] sm:pb-6"
+            className="glass-strong relative m-2 max-h-[92dvh] w-[calc(100%-1rem)] overflow-y-auto rounded-[2.25rem] p-6 pb-safe sm:m-0 sm:w-full sm:max-w-lg sm:pb-6"
             initial={{ y: 40, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
             transition={{ type: 'spring', damping: 28, stiffness: 320 }}
           >
-            <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-line sm:hidden" />
+            <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-ink/20 sm:hidden" />
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
                 <h2 id={titleId} className="font-display text-2xl font-bold">
@@ -78,7 +78,7 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
                 </h2>
                 {description && <p className="mt-1 text-sm text-muted">{description}</p>}
               </div>
-              <button onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-surface-2" aria-label={t('common.close')}>
+              <button onClick={onClose} className="glass-clear grid size-11 shrink-0 place-items-center rounded-full" aria-label={t('common.close')}>
                 <X className="size-5" />
               </button>
             </div>

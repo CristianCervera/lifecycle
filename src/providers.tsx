@@ -4,11 +4,13 @@ import { MotionConfig } from 'motion/react';
 import { AuthProvider } from './auth/AuthProvider';
 import { SlowServerNotice } from './components/SlowServerNotice';
 import { ToastProvider } from './components/ui/Toast';
+import { useGlassPointer } from './hooks/useGlassPointer';
 import { useTheme } from './hooks/useTheme';
 import { ApiError } from './lib/api';
 
 function ThemeSync() {
   useTheme();
+  useGlassPointer();
   return null;
 }
 

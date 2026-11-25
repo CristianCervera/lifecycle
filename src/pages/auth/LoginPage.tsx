@@ -51,7 +51,7 @@ export function LoginPage() {
       <Button type="submit" size="lg" block loading={loading} disabled={!email || !password}>
         {t('auth.loginSubmit')}
       </Button>
-      <p className="rounded-2xl bg-surface-2 p-4 text-center text-xs leading-relaxed text-muted">{t('auth.noAccount')}</p>
+      <p className="rounded-2xl bg-ink/[0.04] p-4 text-center text-xs leading-relaxed text-muted">{t('auth.noAccount')}</p>
     </form>
   );
 }
