@@ -71,3 +71,14 @@ describe('suggestMucus', () => {
     expect(suggestMucus('no es transparente, es cremoso')).toBe('CREAMY');
   });
 });
+
+describe('categoriesFromSymbol', () => {
+  it('reads the chosen stamp when the text is not recognised', async () => {
+    const { categoriesFromSymbol } = await import('../lib/suggest');
+    expect(categoriesFromSymbol('PEAK')).toEqual({ sensation: 'SLIPPERY', mucus: 'CLEAR_STRETCHY' });
+    expect(categoriesFromSymbol('FERTILE')).toEqual({ sensation: 'WET', mucus: 'CLOUDY_STRETCHY' });
+    expect(categoriesFromSymbol('DISCHARGE_2')).toEqual({ sensation: 'MOIST', mucus: 'STICKY' });
+    expect(categoriesFromSymbol('PEAK_DRY_1')).toEqual({ sensation: 'DRY', mucus: 'NONE' });
+    expect(categoriesFromSymbol(null)).toBeNull();
+  });
+});

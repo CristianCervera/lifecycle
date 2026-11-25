@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { CalendarDays, ChevronLeft, ChevronRight, Crown, Droplet, Heart, Lightbulb, Sparkles, Trash2 } from 'lucide-react';
+import { AlertCircle, CalendarDays, ChevronLeft, ChevronRight, Crown, Droplet, Heart, Lightbulb, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { MonthCalendar, type DayMark } from '../../components/chart/MonthCalendar';
 import { Stamp } from '../../components/chart/Stamp';
@@ -8,29 +8,55 @@ import { Dialog } from '../../components/ui/Dialog';
 import { Button } from '../../components/ui/Button';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { ChoiceGroup, Toggle } from '../../components/ui/Choice';
-import { suggestMucus, suggestSensation } from '../../lib/suggest';
+import { categoriesFromSymbol, suggestMucus, suggestSensation } from '../../lib/suggest';
 import { TextArea } from '../../components/ui/Field';
 import { SectionLoader } from '../../components/ui/Spinner';
 import { useToast } from '../../components/ui/Toast';
 import { useCycles, useDeleteObservation, useObservation, useSaveObservation } from '../../hooks/queries';
 import { useErrorMessage } from '../../hooks/useErrorMessage';
 import { EMPTY_OBSERVATION, previewDay, previewStamp } from '../../lib/billings';
-import { MUCUS_TYPES } from '../../lib/billings-engine';
 import { RulesPanel } from '../../components/RulesPanel';
 import { SymbolPicker } from '../../components/SymbolPicker';
 import { symbolLabel } from '../../components/chart/Stamp';
 import { cn } from '../../lib/cn';
 import { formatDate, shiftIso, todayIso } from '../../lib/dates';
-import type { Bleeding, Mucus, ObservationData, Sensation } from '../../lib/types';
+import type { Bleeding, Mucus, Observation, ObservationData, Sensation } from '../../lib/types';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Form state: sensation and appearance stay empty until written or chosen. */
-type DayForm = Omit<ObservationData, 'sensation' | 'mucus'> & { sensation: Sensation | null; mucus: Mucus | null };
-const EMPTY_FORM: DayForm = { ...EMPTY_OBSERVATION, sensation: null, mucus: null };
-/** What is sent / interpreted: an empty appearance means «nothing seen». */
-const toData = (f: DayForm): ObservationData => ({ ...f, sensation: f.sensation ?? 'DRY', mucus: f.mucus ?? 'NONE' });
-const isFilled = (f: DayForm) => f.sensation !== null || f.bleeding !== 'NONE';
+/** Form state: sensation and appearance are only written in her own words. */
+type DayForm = Omit<ObservationData, 'sensation' | 'mucus'>;
+const { sensation: _s, mucus: _m, ...EMPTY_FORM_BASE } = EMPTY_OBSERVATION;
+const EMPTY_FORM: DayForm = EMPTY_FORM_BASE;
+
+interface Interpretation {
+  sensation: Sensation | null;
+  mucus: Mucus;
+  sensationUnrecognized: boolean;
+  mucusUnrecognized: boolean;
+}
+
+/**
+ * How the rules read the day, from the text (never shown as options):
+ * 1. what she wrote; 2. for days saved before the text existed, the stored values;
+ * 3. if the text is not recognised, the stamp she chose. An empty appearance means «nothing».
+ */
+function interpret(f: DayForm, legacy: Pick<Observation, 'sensation' | 'mucus'> | null): Interpretation {
+  const sText = f.sensationText?.trim() ?? '';
+  const mText = f.mucusText?.trim() ?? '';
+  const fromSymbol = categoriesFromSymbol(f.symbol);
+  const sRead = sText ? suggestSensation(sText) : null;
+  const mRead = mText ? suggestMucus(mText) : null;
+  const fromText = sRead ?? (!sText ? legacy?.sensation : null) ?? null;
+  // If the sensation comes from the stamp, an empty appearance is read from the stamp too.
+  const usingStamp = !fromText && !!fromSymbol;
+  return {
+    sensation: fromText ?? fromSymbol?.sensation ?? (f.bleeding !== 'NONE' ? 'DRY' : null),
+    mucus: mRead ?? (mText || usingStamp ? (fromSymbol?.mucus ?? 'NONE') : (legacy?.mucus ?? 'NONE')),
+    sensationUnrecognized: !!sText && !sRead,
+    mucusUnrecognized: !!mText && !mRead,
+  };
+}
 
 function DropLevel({ level }: { level: number }) {
   return (
@@ -41,16 +67,6 @@ function DropLevel({ level }: { level: number }) {
         Array.from({ length: level }, (_, i) => <Droplet key={i} className="size-4 fill-stamp-red text-stamp-red" />)
       )}
     </span>
-  );
-}
-
-function SensationIcon({ value }: { value: Sensation }) {
-  // A small "wave" whose amplitude grows with the wetness of the sensation.
-  const amp = { DRY: 0, MOIST: 2, WET: 4, SLIPPERY: 6 }[value];
-  return (
-    <svg viewBox="0 0 40 20" className="h-5 w-10" aria-hidden="true">
-      <path d={`M2 10 Q 8 ${10 - amp} 14 10 T 26 10 T 38 10`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
   );
 }
 
@@ -73,20 +89,6 @@ function DailyLogForm({ date }: { date: string }) {
   const [showErrors, setShowErrors] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [periodOn, setPeriodOn] = useState(false);
-  /** Whether the option was picked by hand (then typing only suggests, it does not change it). */
-  const manual = useRef({ sensation: false, mucus: false });
-  const sensationSuggestion = suggestSensation(form.sensationText ?? '');
-  const mucusSuggestion = suggestMucus(form.mucusText ?? '');
-
-  /** Own words typed: store them and, unless the option was picked by hand, select the suggested one. */
-  const onOwnWords = (field: 'sensation' | 'mucus', text: string) => {
-    const suggestion = field === 'sensation' ? suggestSensation(text) : suggestMucus(text);
-    setForm((f) => ({
-      ...f,
-      [field === 'sensation' ? 'sensationText' : 'mucusText']: text,
-      ...(suggestion && !manual.current[field] ? { [field]: suggestion } : {}),
-    }));
-  };
   const cycles = useCycles();
 
   // Recorded days, to paint the calendar with their stamps
@@ -99,15 +101,25 @@ function DailyLogForm({ date }: { date: string }) {
 
   const saved = useMemo<DayForm>(() => {
     if (!existing.data) return EMPTY_FORM;
-    const { bleeding, sensation, mucus, peak, intercourse, notes, symbol, sensationText, mucusText } = existing.data;
-    return { bleeding, sensation, mucus, peak, intercourse, notes: notes ?? '', symbol: symbol ?? null, sensationText: sensationText ?? '', mucusText: mucusText ?? '' };
+    const { bleeding, peak, intercourse, notes, symbol, sensationText, mucusText } = existing.data;
+    return { bleeding, peak, intercourse, notes: notes ?? '', symbol: symbol ?? null, sensationText: sensationText ?? '', mucusText: mucusText ?? '' };
   }, [existing.data]);
   const norm = (f: DayForm) => JSON.stringify({ ...f, notes: f.notes ?? '', sensationText: f.sensationText ?? '', mucusText: f.mucusText ?? '', symbol: f.symbol ?? null });
   const dirty = norm(form) !== norm(saved);
 
+  // Days saved before the text existed keep their stored values when no text is written
+  const legacy = existing.data && !existing.data.sensationText ? existing.data : null;
+  const reading = interpret(form, legacy);
+  const filled = reading.sensation !== null || form.bleeding !== 'NONE';
+  const data: ObservationData = { ...form, sensation: reading.sensation ?? 'DRY', mucus: reading.mucus };
+
   // Live interpretation of the day with the method rules (same engine as the server)
-  const preview = useMemo(() => previewDay(cycles.data, date, isFilled(form) ? toData(form) : null, today), [cycles.data, date, form, today]);
-  const previewStampValue = isFilled(form) ? (preview?.stamp ?? previewStamp(toData(form))) : 'NONE';
+  const preview = useMemo(
+    () => previewDay(cycles.data, date, filled ? data : null, today),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cycles.data, date, JSON.stringify(data), filled, today],
+  );
+  const previewStampValue = filled ? (preview?.stamp ?? previewStamp(data)) : 'NONE';
 
   /** Moves to another day, asking first if there are unsaved changes. */
   const goTo = (target: string) => {
@@ -121,26 +133,21 @@ function DailyLogForm({ date }: { date: string }) {
     if (existing.data) {
       setForm(saved);
       setPeriodOn(saved.bleeding !== 'NONE');
-      // The saved option only counts as a manual choice if it differs from what its saved text suggests.
-      manual.current = {
-        sensation: !!saved.sensationText && suggestSensation(saved.sensationText) !== saved.sensation,
-        mucus: !!saved.mucusText && suggestMucus(saved.mucusText) !== saved.mucus,
-      };
     }
   }, [existing.data, saved]);
 
   const set = <K extends keyof DayForm>(key: K, value: DayForm[K]) => setForm((f) => ({ ...f, [key]: value }));
 
   const onSave = () => {
-    if (form.sensation === null) {
+    if (reading.sensation === null) {
       setShowErrors(true);
-      toast(t('observation.sensation.required'), 'error');
+      toast(form.sensationText?.trim() ? t('observation.needsStamp') : t('observation.sensation.required'), 'error');
       return;
     }
     save.mutate(
       {
         date,
-        data: { ...toData(form), notes: form.notes?.trim() || null, sensationText: form.sensationText?.trim() || null, mucusText: form.mucusText?.trim() || null },
+        data: { ...data, notes: form.notes?.trim() || null, sensationText: form.sensationText?.trim() || null, mucusText: form.mucusText?.trim() || null },
       },
       {
         onSuccess: () => {
@@ -238,47 +245,32 @@ function DailyLogForm({ date }: { date: string }) {
               )}
             </Card>
 
-            <OwnWordsCard<Sensation>
+            <OwnWordsCard
               section={t('observation.sensation.label')}
               question={t('observation.sensation.question')}
               placeholder={t('observation.sensation.placeholder')}
               text={form.sensationText ?? ''}
-              onText={(text) => onOwnWords('sensation', text)}
-              value={form.sensation}
-              suggestion={sensationSuggestion}
-              onPick={(v) => {
-                manual.current.sensation = true;
-                set('sensation', v);
-              }}
-              error={showErrors && form.sensation === null ? t('observation.sensation.required') : null}
-              columns={4}
-              options={(['DRY', 'MOIST', 'WET', 'SLIPPERY'] as const).map((v) => ({
-                value: v,
-                title: t(`observation.sensation.${v}.title`),
-                desc: t(`observation.sensation.${v}.desc`),
-                icon: <SensationIcon value={v} />,
-              }))}
+              onText={(text) => set('sensationText', text)}
+              unrecognized={reading.sensationUnrecognized}
+              stampChosen={!!form.symbol}
+              error={
+                showErrors && reading.sensation === null
+                  ? form.sensationText?.trim()
+                    ? t('observation.needsStamp')
+                    : t('observation.sensation.required')
+                  : null
+              }
             />
 
-            <OwnWordsCard<Mucus>
+            <OwnWordsCard
               section={t('observation.mucus.label')}
               question={t('observation.mucus.question')}
               placeholder={t('observation.mucus.placeholder')}
               text={form.mucusText ?? ''}
-              onText={(text) => onOwnWords('mucus', text)}
-              value={form.mucus}
-              suggestion={mucusSuggestion}
-              onPick={(v) => {
-                manual.current.mucus = true;
-                set('mucus', v);
-              }}
-              emptyHint={t('observation.mucus.emptyHint')}
-              columns={2}
-              options={MUCUS_TYPES.map((v) => ({
-                value: v,
-                title: t(`observation.mucus.${v}.title`),
-                desc: t(`observation.mucus.${v}.desc`),
-              }))}
+              onText={(text) => set('mucusText', text)}
+              unrecognized={reading.mucusUnrecognized}
+              stampChosen={!!form.symbol}
+              hint={t('observation.mucus.emptyHint')}
             />
 
             <SymbolPicker
@@ -350,37 +342,22 @@ function DailyLogForm({ date }: { date: string }) {
   );
 }
 
-interface OwnWordsCardProps<T extends string> {
+interface OwnWordsCardProps {
   section: string;
   question: string;
   placeholder: string;
   text: string;
   onText: (text: string) => void;
-  value: T | null;
-  suggestion: T | null;
-  onPick: (value: T) => void;
-  options: { value: T; title: string; desc?: string; icon?: React.ReactNode }[];
-  columns: 2 | 4;
+  /** The text could not be interpreted for the rules. */
+  unrecognized: boolean;
+  stampChosen: boolean;
   error?: string | null;
-  /** Shown while nothing is selected (e.g. «empty = nothing seen»). */
-  emptyHint?: string;
+  hint?: string;
 }
 
-/**
- * «Describe it in your own words». The options are hidden: only the one suggested from the
- * text (or chosen) is shown; «Change» opens the full list.
- */
-function OwnWordsCard<T extends string>(props: OwnWordsCardProps<T>) {
-  const { section, question, placeholder, text, onText, value, suggestion, onPick, options, columns, error, emptyHint } = props;
+/** Only text, in her own words. The rules read it behind the scenes. */
+function OwnWordsCard({ section, question, placeholder, text, onText, unrecognized, stampChosen, error, hint }: OwnWordsCardProps) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const selected = options.find((o) => o.value === value);
-  const suggested = options.find((o) => o.value === suggestion);
-  const pick = (v: T) => {
-    onPick(v);
-    setOpen(false);
-  };
-
   return (
     <Card>
       <SectionTitle className="mb-1">{section}</SectionTitle>
@@ -394,63 +371,20 @@ function OwnWordsCard<T extends string>(props: OwnWordsCardProps<T>) {
         autoComplete="off"
         aria-invalid={error ? true : undefined}
       />
-      <div className="mt-3" aria-live="polite">
-        {selected ? (
-          <div className="flex items-center gap-3 rounded-[1.25rem] bg-primary-soft p-3 ring-2 ring-primary" data-testid="selected-option">
-            {selected.icon && <span className="text-primary">{selected.icon}</span>}
-            <div className="min-w-0 flex-1">
-              <p className="font-bold">{selected.title}</p>
-              <p className="flex items-center gap-1 text-xs text-muted">
-                {value === suggestion ? (
-                  <>
-                    <Sparkles className="size-3.5 text-primary" aria-hidden="true" /> {t('observation.suggestedFromText')}
-                  </>
-                ) : (
-                  t('observation.chosenByYou')
-                )}
-              </p>
-            </div>
-            <Button variant="secondary" size="sm" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-              {t('observation.change')}
-            </Button>
-          </div>
-        ) : (
-          <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
-            {text.trim() ? t('observation.noSuggestion') : emptyHint ?? t('observation.ownWordsHint')}
-            <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="-my-3 inline-flex min-h-11 items-center rounded-full px-2 font-bold text-primary hover:underline">
-              {t('observation.chooseFromList')}
-            </button>
+      <div className="mt-2 min-h-4 text-xs" aria-live="polite">
+        {error ? (
+          <p role="alert" className="flex items-start gap-1.5 font-semibold text-accent">
+            <AlertCircle className="mt-px size-3.5 shrink-0" aria-hidden="true" /> {error}
           </p>
-        )}
-        {selected && suggested && value !== suggestion && (
-          <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-muted">
-            <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
-            {t('observation.suggestion', { option: suggested.title })}
-            <button type="button" onClick={() => pick(suggested.value)} className="-my-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2 font-bold text-primary hover:underline">
-              {t('observation.useSuggestion')}
-            </button>
+        ) : unrecognized ? (
+          <p className="flex items-start gap-1.5 text-muted">
+            <AlertCircle className="mt-px size-3.5 shrink-0 text-accent" aria-hidden="true" />
+            {stampChosen ? t('observation.unrecognizedUsingStamp') : t('observation.unrecognized')}
           </p>
-        )}
-        {error && (
-          <p role="alert" className="mt-2 text-xs font-semibold text-accent">
-            {error}
-          </p>
-        )}
+        ) : hint && !text.trim() ? (
+          <p className="text-muted">{hint}</p>
+        ) : null}
       </div>
-      {open && (
-        <div className="mt-3">
-          <ChoiceGroup<T>
-            label={section}
-            value={value ?? ('' as T)}
-            onChange={pick}
-            columns={columns}
-            options={options.map((o) => ({
-              ...o,
-              badge: o.value === suggestion ? <Sparkles className="size-3.5 text-primary" aria-label={t('observation.suggested')} /> : undefined,
-            }))}
-          />
-        </div>
-      )}
     </Card>
   );
 }
