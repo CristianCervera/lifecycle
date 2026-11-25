@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthProvider';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { PrivacySection } from '../components/PrivacySection';
+import { ReminderSection } from '../components/ReminderSection';
 import { Button } from '../components/ui/Button';
 import { Card, PageHeader, SectionTitle } from '../components/ui/Card';
 import { ChoiceGroup } from '../components/ui/Choice';
@@ -117,6 +118,8 @@ export function SettingsPage() {
             </Button>
           </form>
         </Card>
+
+        {user?.role === 'USER' && <ReminderSection />}
 
         <PrivacySection />
 
