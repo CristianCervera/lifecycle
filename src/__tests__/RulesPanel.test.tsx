@@ -21,16 +21,22 @@ describe('method rules while filling a day', () => {
     });
     renderRoute(<DailyLogPage />, { path: '/log/:date', route: '/log/2026-01-05' });
 
-    // Default form = dry → the BIP returns after the change → Early Day Rule 4, count 1
-    await waitFor(() => expect(screen.getByTestId('rule-title')).toHaveTextContent('Rule 4 · Count 1 of 3'));
+    // Nothing written yet → not recorded
+    await waitFor(() => expect(screen.getByTestId('rule-title')).toHaveTextContent('No observation'));
+    // Dry → the BIP returns after the change → Early Day Rule 4, count 1
+    const sensation = screen.getByLabelText('What did you feel during the day?');
+    await userEvent.type(sensation, 'seca');
+    expect(screen.getByTestId('rule-title')).toHaveTextContent('Rule 4 · Count 1 of 3');
     expect(screen.getAllByRole('img', { name: 'Dry day 1' })[0]).toBeInTheDocument();
 
     // Mucus again → new point of change (rule 3)
-    await userEvent.click(screen.getByRole('radio', { name: /^Moist/ }));
+    await userEvent.clear(sensation);
+    await userEvent.type(sensation, 'húmeda');
     expect(screen.getByTestId('rule-title')).toHaveTextContent('Rule 3 · Point of change');
 
     // Slippery → most fertile sign
-    await userEvent.click(screen.getByRole('radio', { name: /^Slippery/ }));
+    await userEvent.clear(sensation);
+    await userEvent.type(sensation, 'resbaladiza');
     expect(screen.getByTestId('rule-title')).toHaveTextContent('Most fertile sign');
 
     // All the rules are listed, with the current one highlighted
@@ -49,6 +55,7 @@ describe('method rules while filling a day', () => {
       'GET /observations': () => ({ body: { observations: [] } }),
     });
     renderRoute(<DailyLogPage />, { path: '/log/:date', route: '/log/2026-01-05' });
+    await userEvent.type(await screen.findByLabelText('What did you feel during the day?'), 'seca');
     await waitFor(() => expect(screen.getByTestId('rule-title')).toHaveTextContent('Rule 2 · Alternate days'));
   });
 });

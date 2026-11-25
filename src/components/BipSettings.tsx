@@ -63,7 +63,7 @@ export function BipSettings({ endpoint, invalidate }: { endpoint: string; invali
             label={t('bipSettings.mucus')}
             value={bip.mucus}
             onChange={(e) => update({ ...bip, mucus: e.target.value as Mucus })}
-            options={(['STICKY', 'CREAMY', 'CLOUDY_STRETCHY'] as const).map((v) => ({ value: v, label: t(`observation.mucus.${v}.title`) }))}
+            options={(['STICKY', 'CRUMBLY', 'CREAMY', 'CLOUDY', 'CLOUDY_STRETCHY'] as const).map((v) => ({ value: v, label: t(`observation.mucus.${v}.title`) }))}
           />
         </div>
       )}

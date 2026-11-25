@@ -20,7 +20,7 @@ export interface User {
 
 export type Bleeding = 'NONE' | 'SPOTTING' | 'LIGHT' | 'MODERATE' | 'HEAVY';
 export type Sensation = 'DRY' | 'MOIST' | 'WET' | 'SLIPPERY';
-export type Mucus = 'NONE' | 'STICKY' | 'CREAMY' | 'CLOUDY_STRETCHY' | 'CLEAR_STRETCHY';
+export type Mucus = import('./billings-engine').MucusType;
 
 export interface ObservationData {
   bleeding: Bleeding;
