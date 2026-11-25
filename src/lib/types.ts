@@ -125,3 +125,22 @@ export interface AdminStats {
   totalRegularUsers: number;
   chartingThisWeek: number;
 }
+
+export type Relationship = 'MARRIED' | 'PARTNER';
+
+export interface CoupleInfo {
+  id: string;
+  status: 'PENDING' | 'ACCEPTED';
+  relationship: Relationship;
+  isRequester: boolean;
+  /** True when the shared chart is my own chart. */
+  ownsChart: boolean;
+  partner: { id: string; firstName: string; lastName: string; email: string } | null;
+  createdAt: string;
+  acceptedAt: string | null;
+}
+
+export interface CoupleState {
+  couple: CoupleInfo | null;
+  incoming: CoupleInfo[];
+}
