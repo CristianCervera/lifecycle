@@ -3,6 +3,8 @@ import { api } from '../lib/api';
 import { todayIso } from '../lib/dates';
 import type {
   AdminStats,
+  CoupleState,
+  Relationship,
   Instructor,
   ManageableRole,
   PersonRef,
@@ -110,6 +112,24 @@ export const useChangePassword = () =>
     mutationFn: (data: { currentPassword: string; newPassword: string }) => api.post('/auth/me/password', data),
   });
 
+// ---------- Couple (shared chart) ----------
+export const useCouple = () => useQuery({ queryKey: ['couple'], queryFn: () => api.get<CoupleState>('/couple') });
+
+export function useCoupleActions() {
+  const qc = useQueryClient();
+  // Linking / unlinking changes which chart is shown everywhere: refresh everything.
+  const refreshAll = () => qc.invalidateQueries();
+  return {
+    request: useMutation({
+      mutationFn: (data: { email: string; relationship: Relationship; chartOwner: 'ME' | 'PARTNER' }) => api.post('/couple/requests', data),
+      onSuccess: () => qc.invalidateQueries({ queryKey: ['couple'] }),
+    }),
+    accept: useMutation({ mutationFn: (id: string) => api.post(`/couple/requests/${id}/accept`), onSuccess: refreshAll }),
+    decline: useMutation({ mutationFn: (id: string) => api.post(`/couple/requests/${id}/decline`), onSuccess: () => qc.invalidateQueries({ queryKey: ['couple'] }) }),
+    leave: useMutation({ mutationFn: () => api.delete('/couple'), onSuccess: refreshAll }),
+  };
+}
+
 // ---------- Admin ----------
 export const useAdminStats = () =>
   useQuery({ queryKey: keys.adminStats, queryFn: () => api.get<AdminStats>(`/admin/stats?today=${todayIso()}`) });
@@ -129,7 +149,15 @@ export const useInstructors = (enabled: boolean) =>
   });
 
 export const useAdminUser = (id: string) =>
-  useQuery({ queryKey: keys.adminUser(id), queryFn: () => api.get<{ user: User; instructor: PersonRef | null }>(`/admin/users/${id}`) });
+  useQuery({
+    queryKey: keys.adminUser(id),
+    queryFn: () =>
+      api.get<{
+        user: User;
+        instructor: PersonRef | null;
+        partner: (PersonRef & { email: string; relationship: Relationship; sharesTheirChart: boolean }) | null;
+      }>(`/admin/users/${id}`),
+  });
 
 export interface UserFormData {
   email: string;

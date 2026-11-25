@@ -6,16 +6,21 @@ import { StampLegend } from '../../components/chart/Stamp';
 import { StatsGrid } from '../../components/chart/StatsGrid';
 import { Card, PageHeader } from '../../components/ui/Card';
 import { SectionLoader } from '../../components/ui/Spinner';
-import { useCycles } from '../../hooks/queries';
+import { useCouple, useCycles } from '../../hooks/queries';
 
 export function ChartPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const cycles = useCycles();
+  const couple = useCouple();
+  const sharedWith = couple.data?.couple?.status === 'ACCEPTED' ? couple.data.couple.partner?.firstName : null;
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t('chart.title')} subtitle={t('chart.subtitle')} />
+      <PageHeader
+        title={t('chart.title')}
+        subtitle={sharedWith ? `${t('chart.subtitle')} · ${t('couple.sharedWith', { name: sharedWith })}` : t('chart.subtitle')}
+      />
       {cycles.isLoading ? (
         <SectionLoader />
       ) : !cycles.data?.cycles.length ? (

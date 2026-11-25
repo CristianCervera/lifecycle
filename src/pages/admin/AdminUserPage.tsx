@@ -45,6 +45,7 @@ export function AdminUserPage() {
 
   const u = user.data.user;
   const instructor = user.data.instructor;
+  const partner = user.data.partner;
   const fullName = `${u.firstName} ${u.lastName}`.trim();
   const onError = (err: unknown) => toast(errorMessage(err)!, 'error');
 
@@ -78,6 +79,12 @@ export function AdminUserPage() {
             )}
           </div>
           <p className="text-muted">{u.email}</p>
+          {partner && (
+            <p className="text-sm text-muted">
+              {t(`couple.${partner.relationship}`)}: {`${partner.firstName} ${partner.lastName}`.trim()} ·{' '}
+              {partner.sharesTheirChart ? t('couple.adminPartner', { name: partner.firstName }) : t('couple.adminOwner')}
+            </p>
+          )}
           {u.role === 'USER' && actor?.role === 'SUPERADMIN' && (
             <p className="text-sm text-muted">
               {instructor ? t('admin.instructorOf', { name: `${instructor.firstName} ${instructor.lastName}`.trim() }) : t('admin.noInstructor')}

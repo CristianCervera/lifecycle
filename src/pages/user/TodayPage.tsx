@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
-import { ArrowRight, Droplets, PenLine, Sparkles } from 'lucide-react';
+import { ArrowRight, Droplets, HeartHandshake, PenLine, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthProvider';
 import { CycleRing } from '../../components/chart/CycleRing';
@@ -11,7 +11,7 @@ import { Button } from '../../components/ui/Button';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { useRuleText } from '../../components/RulesPanel';
 import { SectionLoader } from '../../components/ui/Spinner';
-import { useCycles, useFeedback, useMarkFeedbackRead } from '../../hooks/queries';
+import { useCouple, useCycles, useFeedback, useMarkFeedbackRead } from '../../hooks/queries';
 import { formatDate, todayIso } from '../../lib/dates';
 import type { CycleDay } from '../../lib/types';
 
@@ -56,6 +56,9 @@ export function TodayPage() {
   const todayDay = current?.days.find((d) => d.date === today);
   const unread = feedback.data?.filter((f) => !f.readAt) ?? [];
   const ruleText = useRuleText();
+  const couple = useCouple();
+  const sharedWith = couple.data?.couple?.status === 'ACCEPTED' ? couple.data.couple.partner?.firstName : null;
+  const request = couple.data?.incoming[0];
   const rule = todayDay ? ruleText(todayDay) : null;
 
   return (
@@ -65,7 +68,23 @@ export function TodayPage() {
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
           {t(greetingKey())}, <span className="text-gradient">{user?.firstName}</span>
         </h1>
+        {sharedWith && (
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
+            <HeartHandshake className="size-3.5" aria-hidden="true" /> {t('couple.sharedWith', { name: sharedWith })}
+          </p>
+        )}
       </header>
+
+      {request?.partner && (
+        <Card className="flex flex-wrap items-center justify-between gap-3">
+          <p className="flex items-center gap-2 font-semibold">
+            <HeartHandshake className="size-5 text-primary" aria-hidden="true" /> {t('couple.banner', { name: request.partner.firstName })}
+          </p>
+          <Link to="/settings">
+            <Button size="sm">{t('couple.review')}</Button>
+          </Link>
+        </Card>
+      )}
 
       {cycles.isLoading ? (
         <SectionLoader />
