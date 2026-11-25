@@ -32,6 +32,8 @@ describe('<DailyLogPage />', () => {
       peak: false,
       intercourse: true,
       notes: null,
+      sensationText: null,
+      mucusText: null,
       symbol: null,
     });
     expect(await screen.findByText('Observation saved')).toBeInTheDocument();
@@ -75,5 +77,56 @@ describe('<DailyLogPage />', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Previous day' }));
     expect(confirm).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /March 10th, 2026 · Choose a day/ })).toBeInTheDocument();
+  });
+
+  it('suggests the options from what she writes and keeps a manual choice', async () => {
+    const { calls } = mockApi({
+      ...sessionFor(testUser()),
+      'GET /observations': () => ({ body: { observations: [] } }),
+      'GET /cycles': () => ({ body: { cycles: [], stats: {} } }),
+      'PUT /observations/2026-03-12': (body) => ({ body: { observation: { id: 'o', date: '2026-03-12', ...(body as object) } } }),
+    });
+    renderRoute(<DailyLogPage />, { path: '/log/:date', route: '/log/2026-03-12' });
+
+    await userEvent.type(await screen.findByLabelText('What did you feel during the day?'), 'muy resbaladiza');
+    expect(screen.getByRole('radio', { name: /^Slippery/ })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText('From what you wrote: Slippery')).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText('What did you see?'), 'como clara de huevo');
+    expect(screen.getByRole('radio', { name: /^Clear & stretchy/ })).toHaveAttribute('aria-checked', 'true');
+
+    // A manual choice is kept; the suggestion can be applied again with «Use it»
+    await userEvent.click(screen.getByRole('radio', { name: /^Wet/ }));
+    await userEvent.type(screen.getByLabelText('What did you feel during the day?'), ' y lubricada');
+    expect(screen.getByRole('radio', { name: /^Wet/ })).toHaveAttribute('aria-checked', 'true');
+    await userEvent.click(screen.getAllByRole('button', { name: 'Use it' })[0]!);
+    expect(screen.getByRole('radio', { name: /^Slippery/ })).toHaveAttribute('aria-checked', 'true');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true));
+    expect(calls.find((c) => c.method === 'PUT')?.body).toMatchObject({
+      sensation: 'SLIPPERY',
+      sensationText: 'muy resbaladiza y lubricada',
+      mucus: 'CLEAR_STRETCHY',
+      mucusText: 'como clara de huevo',
+      bleeding: 'NONE',
+    });
+  });
+
+  it('only asks for bleeding when the period option is on', async () => {
+    mockApi({
+      ...sessionFor(testUser()),
+      'GET /observations': () => ({ body: { observations: [] } }),
+      'GET /cycles': () => ({ body: { cycles: [], stats: {} } }),
+    });
+    renderRoute(<DailyLogPage />, { path: '/log/:date', route: '/log/2026-03-13' });
+    const toggle = await screen.findByRole('switch', { name: /I have my period or bleeding/ });
+    expect(screen.queryByRole('radio', { name: /Heavy/ })).not.toBeInTheDocument();
+    await userEvent.click(toggle);
+    expect(screen.getByRole('radio', { name: /Moderate/ })).toHaveAttribute('aria-checked', 'true');
+    await userEvent.click(screen.getByRole('radio', { name: /Spotting/ }));
+    expect(screen.getByRole('radio', { name: /Spotting/ })).toHaveAttribute('aria-checked', 'true');
+    await userEvent.click(toggle);
+    expect(screen.queryByRole('radio', { name: /Spotting/ })).not.toBeInTheDocument();
   });
 });

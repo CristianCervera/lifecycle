@@ -29,6 +29,9 @@ export interface ObservationData {
   peak: boolean;
   intercourse: boolean;
   notes?: string | null;
+  /** What she felt / saw, in her own words. */
+  sensationText?: string | null;
+  mucusText?: string | null;
   /** Stamp chosen by the woman; null/undefined = the one suggested by the rules. */
   symbol?: SymbolCode | null;
 }

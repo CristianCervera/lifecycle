@@ -7,6 +7,8 @@ interface ChoiceOption<T extends string> {
   title: string;
   desc?: string;
   icon?: ReactNode;
+  /** Small marker in the corner (e.g. «suggested»). */
+  badge?: ReactNode;
 }
 
 interface ChoiceGroupProps<T extends string> {
@@ -48,6 +50,7 @@ export function ChoiceGroup<T extends string>({ label, value, onChange, options,
             {o.icon && <span className={cn('relative text-primary', compact && 'mb-0.5')}>{o.icon}</span>}
             <span className="relative text-sm font-bold">{o.title}</span>
             {o.desc && <span className="relative text-xs leading-snug text-muted">{o.desc}</span>}
+            {o.badge && <span className="absolute right-2 top-2">{o.badge}</span>}
           </button>
         );
       })}

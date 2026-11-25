@@ -15,6 +15,8 @@ export const EMPTY_OBSERVATION: ObservationData = {
   peak: false,
   intercourse: false,
   notes: '',
+  sensationText: '',
+  mucusText: '',
   symbol: null,
 };
 
