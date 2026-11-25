@@ -10,7 +10,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'badge-96.png', 'push-sw.js'],
       manifest: {
         name: 'Lifecycle · Billings Method',
         short_name: 'Lifecycle',
@@ -27,6 +27,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Push / notification-click handlers live in public/push-sw.js
+        importScripts: ['push-sw.js'],
         navigateFallbackDenylist: [/^\/api/],
         runtimeCaching: [
           {
