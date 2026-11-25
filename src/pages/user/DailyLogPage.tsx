@@ -15,6 +15,7 @@ import { useToast } from '../../components/ui/Toast';
 import { useCycles, useDeleteObservation, useObservation, useSaveObservation } from '../../hooks/queries';
 import { useErrorMessage } from '../../hooks/useErrorMessage';
 import { EMPTY_OBSERVATION, previewDay, previewStamp } from '../../lib/billings';
+import { MUCUS_TYPES } from '../../lib/billings-engine';
 import { RulesPanel } from '../../components/RulesPanel';
 import { SymbolPicker } from '../../components/SymbolPicker';
 import { symbolLabel } from '../../components/chart/Stamp';
@@ -23,6 +24,13 @@ import { formatDate, shiftIso, todayIso } from '../../lib/dates';
 import type { Bleeding, Mucus, ObservationData, Sensation } from '../../lib/types';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Form state: sensation and appearance stay empty until written or chosen. */
+type DayForm = Omit<ObservationData, 'sensation' | 'mucus'> & { sensation: Sensation | null; mucus: Mucus | null };
+const EMPTY_FORM: DayForm = { ...EMPTY_OBSERVATION, sensation: null, mucus: null };
+/** What is sent / interpreted: an empty appearance means «nothing seen». */
+const toData = (f: DayForm): ObservationData => ({ ...f, sensation: f.sensation ?? 'DRY', mucus: f.mucus ?? 'NONE' });
+const isFilled = (f: DayForm) => f.sensation !== null || f.bleeding !== 'NONE';
 
 function DropLevel({ level }: { level: number }) {
   return (
@@ -61,7 +69,8 @@ function DailyLogForm({ date }: { date: string }) {
   const existing = useObservation(date);
   const save = useSaveObservation();
   const remove = useDeleteObservation();
-  const [form, setForm] = useState<ObservationData>(EMPTY_OBSERVATION);
+  const [form, setForm] = useState<DayForm>(EMPTY_FORM);
+  const [showErrors, setShowErrors] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [periodOn, setPeriodOn] = useState(false);
   /** Whether the option was picked by hand (then typing only suggests, it does not change it). */
@@ -88,17 +97,17 @@ function DailyLogForm({ date }: { date: string }) {
     return map;
   }, [cycles.data]);
 
-  const saved = useMemo<ObservationData>(() => {
-    if (!existing.data) return EMPTY_OBSERVATION;
+  const saved = useMemo<DayForm>(() => {
+    if (!existing.data) return EMPTY_FORM;
     const { bleeding, sensation, mucus, peak, intercourse, notes, symbol, sensationText, mucusText } = existing.data;
     return { bleeding, sensation, mucus, peak, intercourse, notes: notes ?? '', symbol: symbol ?? null, sensationText: sensationText ?? '', mucusText: mucusText ?? '' };
   }, [existing.data]);
-  const norm = (f: ObservationData) => JSON.stringify({ ...f, notes: f.notes ?? '', sensationText: f.sensationText ?? '', mucusText: f.mucusText ?? '', symbol: f.symbol ?? null });
+  const norm = (f: DayForm) => JSON.stringify({ ...f, notes: f.notes ?? '', sensationText: f.sensationText ?? '', mucusText: f.mucusText ?? '', symbol: f.symbol ?? null });
   const dirty = norm(form) !== norm(saved);
 
   // Live interpretation of the day with the method rules (same engine as the server)
-  const preview = useMemo(() => previewDay(cycles.data, date, form, today), [cycles.data, date, form, today]);
-  const previewStampValue = preview?.stamp ?? previewStamp(form);
+  const preview = useMemo(() => previewDay(cycles.data, date, isFilled(form) ? toData(form) : null, today), [cycles.data, date, form, today]);
+  const previewStampValue = isFilled(form) ? (preview?.stamp ?? previewStamp(toData(form))) : 'NONE';
 
   /** Moves to another day, asking first if there are unsaved changes. */
   const goTo = (target: string) => {
@@ -120,11 +129,19 @@ function DailyLogForm({ date }: { date: string }) {
     }
   }, [existing.data, saved]);
 
-  const set = <K extends keyof ObservationData>(key: K, value: ObservationData[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const set = <K extends keyof DayForm>(key: K, value: DayForm[K]) => setForm((f) => ({ ...f, [key]: value }));
 
-  const onSave = () =>
+  const onSave = () => {
+    if (form.sensation === null) {
+      setShowErrors(true);
+      toast(t('observation.sensation.required'), 'error');
+      return;
+    }
     save.mutate(
-      { date, data: { ...form, notes: form.notes?.trim() || null, sensationText: form.sensationText?.trim() || null, mucusText: form.mucusText?.trim() || null } },
+      {
+        date,
+        data: { ...toData(form), notes: form.notes?.trim() || null, sensationText: form.sensationText?.trim() || null, mucusText: form.mucusText?.trim() || null },
+      },
       {
         onSuccess: () => {
           toast(t('log.saveSuccess'));
@@ -134,13 +151,15 @@ function DailyLogForm({ date }: { date: string }) {
         onError: (err) => toast(errorMessage(err) ?? t('errors.generic'), 'error'),
       },
     );
+  };
 
   const onDelete = () => {
     if (!window.confirm(t('log.deleteConfirm'))) return;
     remove.mutate(date, {
       onSuccess: () => {
         toast(t('log.deleted'));
-        setForm(EMPTY_OBSERVATION);
+        setForm(EMPTY_FORM);
+        setPeriodOn(false);
       },
     });
   };
@@ -231,6 +250,7 @@ function DailyLogForm({ date }: { date: string }) {
                 manual.current.sensation = true;
                 set('sensation', v);
               }}
+              error={showErrors && form.sensation === null ? t('observation.sensation.required') : null}
               columns={4}
               options={(['DRY', 'MOIST', 'WET', 'SLIPPERY'] as const).map((v) => ({
                 value: v,
@@ -252,8 +272,9 @@ function DailyLogForm({ date }: { date: string }) {
                 manual.current.mucus = true;
                 set('mucus', v);
               }}
+              emptyHint={t('observation.mucus.emptyHint')}
               columns={2}
-              options={(['NONE', 'STICKY', 'CREAMY', 'CLOUDY_STRETCHY', 'CLEAR_STRETCHY'] as const).map((v) => ({
+              options={MUCUS_TYPES.map((v) => ({
                 value: v,
                 title: t(`observation.mucus.${v}.title`),
                 desc: t(`observation.mucus.${v}.desc`),
@@ -335,48 +356,101 @@ interface OwnWordsCardProps<T extends string> {
   placeholder: string;
   text: string;
   onText: (text: string) => void;
-  value: T;
+  value: T | null;
   suggestion: T | null;
   onPick: (value: T) => void;
   options: { value: T; title: string; desc?: string; icon?: React.ReactNode }[];
   columns: 2 | 4;
+  error?: string | null;
+  /** Shown while nothing is selected (e.g. «empty = nothing seen»). */
+  emptyHint?: string;
 }
 
-/** «Describe it in your own words» + the option suggested from what was written. */
-function OwnWordsCard<T extends string>({ section, question, placeholder, text, onText, value, suggestion, onPick, options, columns }: OwnWordsCardProps<T>) {
+/**
+ * «Describe it in your own words». The options are hidden: only the one suggested from the
+ * text (or chosen) is shown; «Change» opens the full list.
+ */
+function OwnWordsCard<T extends string>(props: OwnWordsCardProps<T>) {
+  const { section, question, placeholder, text, onText, value, suggestion, onPick, options, columns, error, emptyHint } = props;
   const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const selected = options.find((o) => o.value === value);
   const suggested = options.find((o) => o.value === suggestion);
+  const pick = (v: T) => {
+    onPick(v);
+    setOpen(false);
+  };
+
   return (
     <Card>
       <SectionTitle className="mb-1">{section}</SectionTitle>
-      <TextArea compact label={question} placeholder={placeholder} value={text} maxLength={200} onChange={(e) => onText(e.target.value)} autoComplete="off" />
-      <p className="mb-3 mt-2 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted" aria-live="polite">
-        {suggested ? (
-          <>
+      <TextArea
+        compact
+        label={question}
+        placeholder={placeholder}
+        value={text}
+        maxLength={200}
+        onChange={(e) => onText(e.target.value)}
+        autoComplete="off"
+        aria-invalid={error ? true : undefined}
+      />
+      <div className="mt-3" aria-live="polite">
+        {selected ? (
+          <div className="flex items-center gap-3 rounded-[1.25rem] bg-primary-soft p-3 ring-2 ring-primary" data-testid="selected-option">
+            {selected.icon && <span className="text-primary">{selected.icon}</span>}
+            <div className="min-w-0 flex-1">
+              <p className="font-bold">{selected.title}</p>
+              <p className="flex items-center gap-1 text-xs text-muted">
+                {value === suggestion ? (
+                  <>
+                    <Sparkles className="size-3.5 text-primary" aria-hidden="true" /> {t('observation.suggestedFromText')}
+                  </>
+                ) : (
+                  t('observation.chosenByYou')
+                )}
+              </p>
+            </div>
+            <Button variant="secondary" size="sm" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+              {t('observation.change')}
+            </Button>
+          </div>
+        ) : (
+          <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
+            {text.trim() ? t('observation.noSuggestion') : emptyHint ?? t('observation.ownWordsHint')}
+            <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="-my-3 inline-flex min-h-11 items-center rounded-full px-2 font-bold text-primary hover:underline">
+              {t('observation.chooseFromList')}
+            </button>
+          </p>
+        )}
+        {selected && suggested && value !== suggestion && (
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-muted">
             <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
             {t('observation.suggestion', { option: suggested.title })}
-            {value !== suggested.value && (
-              <button type="button" onClick={() => onPick(suggested.value)} className="-my-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2 font-bold text-primary hover:underline">
-                {t('observation.useSuggestion')}
-              </button>
-            )}
-          </>
-        ) : text.trim() ? (
-          t('observation.noSuggestion')
-        ) : (
-          t('observation.ownWordsHint')
+            <button type="button" onClick={() => pick(suggested.value)} className="-my-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2 font-bold text-primary hover:underline">
+              {t('observation.useSuggestion')}
+            </button>
+          </p>
         )}
-      </p>
-      <ChoiceGroup<T>
-        label={section}
-        value={value}
-        onChange={onPick}
-        columns={columns}
-        options={options.map((o) => ({
-          ...o,
-          badge: o.value === suggestion ? <Sparkles className="size-3.5 text-primary" aria-label={t('observation.suggested')} /> : undefined,
-        }))}
-      />
+        {error && (
+          <p role="alert" className="mt-2 text-xs font-semibold text-accent">
+            {error}
+          </p>
+        )}
+      </div>
+      {open && (
+        <div className="mt-3">
+          <ChoiceGroup<T>
+            label={section}
+            value={value ?? ('' as T)}
+            onChange={pick}
+            columns={columns}
+            options={options.map((o) => ({
+              ...o,
+              badge: o.value === suggestion ? <Sparkles className="size-3.5 text-primary" aria-label={t('observation.suggested')} /> : undefined,
+            }))}
+          />
+        </div>
+      )}
     </Card>
   );
 }

@@ -48,12 +48,23 @@ describe('suggestMucus', () => {
     ['like lotion', 'CREAMY'],
     ['cloudy, stretches a little', 'CLOUDY_STRETCHY'],
     ['like raw egg white', 'CLEAR_STRETCHY'],
+    ['grumoso, como migas', 'CRUMBLY'],
+    ['pastoso', 'CRUMBLY'],
+    ['turbio, no se estira', 'CLOUDY'],
+    ['opaco', 'CLOUDY'],
+    ['líquido, como agua', 'WATERY'],
+    ['transparente pero no se estira', 'CLEAR'],
+    ['con restos de sangre marrón', 'BLOOD_TINGED'],
+    ['brownish, some blood', 'BLOOD_TINGED'],
+    ['watery', 'WATERY'],
+    ['clear and stretchy', 'CLEAR_STRETCHY'],
   ])('«%s» → %s', (text, expected) => {
     expect(suggestMucus(text)).toBe(expected);
   });
 
   it('keeps the most fertile sign of the day', () => {
-    expect(suggestMucus('pegajoso por la mañana y transparente por la noche')).toBe('CLEAR_STRETCHY');
+    expect(suggestMucus('pegajoso por la mañana y transparente por la noche')).toBe('CLEAR');
+    expect(suggestMucus('pegajoso por la mañana, transparente y elástico por la noche')).toBe('CLEAR_STRETCHY');
   });
 
   it('ignores negated words', () => {
