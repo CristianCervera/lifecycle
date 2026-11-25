@@ -24,7 +24,11 @@ Entra con la admin del seed (`admin@lifecycle.app` / `ChangeMe123!` por defecto)
 | `npm test` / `npm run test:watch` | Tests con Vitest |
 | `npm run build` | Typecheck + build de producción (con service worker) |
 
-En producción, `VITE_API_URL` apunta a la API (por defecto `/api`, mismo dominio).
+## Despliegue
+
+Se despliega en Render junto con la API mediante el Blueprint [`render.yaml` de lifecycle-back](https://github.com/CristianCervera/lifecycle-back/blob/main/render.yaml): sitio estático con `npm ci && npm run build`, carpeta `dist`, y un *rewrite* de `/api/*` hacia la API para trabajar en el mismo origen. Los pasos están en el README de `lifecycle-back`.
+
+`VITE_API_URL` es `/api` por defecto; solo cámbialo si sirves la API en otro dominio (entonces la API necesita `COOKIE_SAMESITE=none`).
 
 ## Pantallas
 
