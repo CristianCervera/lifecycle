@@ -3,13 +3,15 @@ import { api } from '../lib/api';
 import { todayIso } from '../lib/dates';
 import type {
   AdminStats,
+  Instructor,
+  ManageableRole,
+  PersonRef,
   CyclesResponse,
   FeedbackItem,
   Locale,
   ManagedUser,
   Observation,
   ObservationData,
-  Role,
   User,
 } from '../lib/types';
 
@@ -87,14 +89,31 @@ export const useChangePassword = () =>
 export const useAdminStats = () =>
   useQuery({ queryKey: keys.adminStats, queryFn: () => api.get<AdminStats>(`/admin/stats?today=${todayIso()}`) });
 
-export const useAdminUsers = () =>
+export const useAdminUsers = (filters: { adminId?: string } = {}) =>
   useQuery({
-    queryKey: keys.adminUsers,
-    queryFn: async () => (await api.get<{ users: ManagedUser[] }>(`/admin/users?today=${todayIso()}`)).users,
+    queryKey: [...keys.adminUsers, filters],
+    queryFn: async () =>
+      (await api.get<{ users: ManagedUser[] }>(`/admin/users?today=${todayIso()}${filters.adminId ? `&adminId=${filters.adminId}` : ''}`)).users,
+  });
+
+export const useInstructors = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['admin', 'instructors'],
+    queryFn: async () => (await api.get<{ instructors: Instructor[] }>('/admin/instructors')).instructors,
+    enabled,
   });
 
 export const useAdminUser = (id: string) =>
-  useQuery({ queryKey: keys.adminUser(id), queryFn: async () => (await api.get<{ user: User }>(`/admin/users/${id}`)).user });
+  useQuery({ queryKey: keys.adminUser(id), queryFn: () => api.get<{ user: User; instructor: PersonRef | null }>(`/admin/users/${id}`) });
+
+export interface UserFormData {
+  email: string;
+  firstName: string;
+  lastName: string;
+  locale: Locale;
+  role?: ManageableRole;
+  adminId?: string | null;
+}
 
 export const useAdminUserCycles = (id: string) =>
   useQuery({
@@ -111,8 +130,7 @@ export const useAdminUserFeedback = (id: string) =>
 export function useInviteUser() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: { email: string; firstName: string; lastName?: string; locale: Locale; role: Role }) =>
-      api.post<{ user: User } & InvitationResult>('/admin/users', data),
+    mutationFn: (data: UserFormData) => api.post<{ user: User } & InvitationResult>('/admin/users', data),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['admin'] });
     },
@@ -125,7 +143,8 @@ export function useAdminUserActions(id: string) {
   return {
     resend: useMutation({ mutationFn: () => api.post<InvitationResult>(`/admin/users/${id}/resend-invitation`) }),
     update: useMutation({
-      mutationFn: (data: { status: 'ACTIVE' | 'DISABLED' }) => api.patch<{ user: User }>(`/admin/users/${id}`, data),
+      mutationFn: (data: Partial<UserFormData> & { status?: 'ACTIVE' | 'DISABLED' }) =>
+        api.patch<{ user: User; invitation?: InvitationResult }>(`/admin/users/${id}`, data),
       onSuccess: refresh,
     }),
     remove: useMutation({ mutationFn: () => api.delete(`/admin/users/${id}`), onSuccess: refresh }),

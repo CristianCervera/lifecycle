@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
-import { Activity, ChevronRight, Clock, Search, UserPlus, Users, UserCheck } from 'lucide-react';
+import { Activity, ChevronRight, Clock, GraduationCap, Search, UserPlus, Users, UserCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../auth/AuthProvider';
 import { Stamp } from '../../components/chart/Stamp';
 import { Button } from '../../components/ui/Button';
 import { Avatar, Badge, Card, PageHeader } from '../../components/ui/Card';
@@ -10,15 +11,17 @@ import { SectionLoader } from '../../components/ui/Spinner';
 import { useAdminStats, useAdminUsers } from '../../hooks/queries';
 import { cn } from '../../lib/cn';
 import { daysBetween, todayIso } from '../../lib/dates';
-import type { ManagedUser, UserStatus } from '../../lib/types';
-import { InviteUserDialog } from './InviteUserDialog';
+import type { ManageableRole, ManagedUser, UserStatus } from '../../lib/types';
+import { UserFormDialog } from './UserFormDialog';
 
 type Filter = 'all' | UserStatus;
+type RoleFilter = 'all' | ManageableRole;
 
 const statusTone = { ACTIVE: 'success', PENDING: 'primary', DISABLED: 'neutral' } as const;
 
-function UserRow({ user, index }: { user: ManagedUser; index: number }) {
+function UserRow({ user, index, showInstructor }: { user: ManagedUser; index: number; showInstructor: boolean }) {
   const { t } = useTranslation();
+  const isAdmin = user.role === 'ADMIN';
   const since = user.lastObservation ? daysBetween(todayIso(), user.lastObservation) : null;
   return (
     <motion.li initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 10) * 0.03 }}>
@@ -33,12 +36,21 @@ function UserRow({ user, index }: { user: ManagedUser; index: number }) {
               {user.firstName} {user.lastName}
             </p>
             <Badge tone={statusTone[user.status]}>{t(`admin.status.${user.status}`)}</Badge>
-            {user.role === 'ADMIN' && <Badge tone="accent">{t('admin.roles.ADMIN')}</Badge>}
+            {isAdmin && (
+              <Badge tone="primary">
+                <GraduationCap className="size-3.5" /> {t('admin.roles.ADMIN')}
+              </Badge>
+            )}
           </div>
           <p className="truncate text-sm text-muted">{user.email}</p>
+          {showInstructor && !isAdmin && (
+            <p className="truncate text-xs text-muted">{user.instructor ? t('admin.instructorOf', { name: `${user.instructor.firstName} ${user.instructor.lastName}`.trim() }) : t('admin.noInstructor')}</p>
+          )}
         </div>
         <div className="hidden text-right text-sm sm:block">
-          {user.currentCycle ? (
+          {isAdmin ? (
+            <p className="font-semibold">{t('admin.assignedUsers', { count: user.assignedUsers ?? 0 })}</p>
+          ) : user.currentCycle ? (
             <p className="font-semibold">{t('admin.cycleDay', { day: user.currentCycle.day })}</p>
           ) : (
             <p className="text-muted">{t('admin.noRecords')}</p>
@@ -49,7 +61,15 @@ function UserRow({ user, index }: { user: ManagedUser; index: number }) {
             </p>
           )}
         </div>
-        {user.currentCycle?.todayStamp ? <Stamp stamp={user.currentCycle.todayStamp} size="sm" /> : <Stamp stamp="NONE" size="sm" />}
+        {isAdmin ? (
+          <span className="grid size-8 place-items-center rounded-[10px] bg-primary-soft text-primary">
+            <GraduationCap className="size-4" />
+          </span>
+        ) : user.currentCycle?.todayStamp ? (
+          <Stamp stamp={user.currentCycle.todayStamp} size="sm" />
+        ) : (
+          <Stamp stamp="NONE" size="sm" />
+        )}
         <ChevronRight className="size-5 text-muted transition group-hover:translate-x-0.5 group-hover:text-primary" />
       </Link>
     </motion.li>
@@ -58,24 +78,30 @@ function UserRow({ user, index }: { user: ManagedUser; index: number }) {
 
 export function AdminDashboardPage() {
   const { t } = useTranslation();
+  const { user: actor } = useAuth();
+  const isSuper = actor?.role === 'SUPERADMIN';
   const stats = useAdminStats();
   const users = useAdminUsers();
   const [inviteOpen, setInviteOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>('all');
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (users.data ?? []).filter(
       (u) =>
         (filter === 'all' || u.status === filter) &&
+        (roleFilter === 'all' || u.role === roleFilter) &&
         (!q || `${u.firstName} ${u.lastName} ${u.email}`.toLowerCase().includes(q)),
     );
-  }, [users.data, query, filter]);
+  }, [users.data, query, filter, roleFilter]);
 
   const cards = [
     { label: t('admin.stats.total'), value: stats.data?.totalUsers, icon: Users, className: 'bg-brand-gradient text-white' },
-    { label: t('admin.stats.active'), value: stats.data?.activeUsers, icon: UserCheck },
+    isSuper
+      ? { label: t('admin.stats.admins'), value: stats.data?.totalAdmins, icon: GraduationCap }
+      : { label: t('admin.stats.active'), value: stats.data?.activeUsers, icon: UserCheck },
     { label: t('admin.stats.pending'), value: stats.data?.pendingUsers, icon: Clock },
     { label: t('admin.stats.charting'), value: stats.data?.chartingThisWeek, icon: Activity },
   ];
@@ -83,8 +109,8 @@ export function AdminDashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title={t('admin.title')}
-        subtitle={t('admin.subtitle')}
+        title={isSuper ? t('admin.titleAll') : t('admin.title')}
+        subtitle={isSuper ? t('admin.subtitleAll') : t('admin.subtitle')}
         action={
           <Button onClick={() => setInviteOpen(true)}>
             <UserPlus className="size-4.5" /> {t('admin.invite')}
@@ -120,6 +146,22 @@ export function AdminDashboardPage() {
             className="w-full rounded-full border border-line bg-surface min-h-11 py-3 pl-11 pr-4 text-base focus:border-primary sm:text-sm focus:outline-none focus:ring-4 focus:ring-primary/15"
           />
         </label>
+        {isSuper && (
+          <label className="shrink-0">
+            <span className="sr-only">{t('admin.role')}</span>
+            <select
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value as RoleFilter)}
+              className="min-h-11 rounded-full border border-line bg-surface px-4 text-base font-semibold sm:text-sm"
+            >
+              {(['all', 'ADMIN', 'USER'] as const).map((r) => (
+                <option key={r} value={r}>
+                  {t(`admin.roleFilters.${r}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <div className="scrollbar-none flex gap-1.5 overflow-x-auto">
           {(['all', 'ACTIVE', 'PENDING', 'DISABLED'] as const).map((f) => (
             <button
@@ -150,12 +192,12 @@ export function AdminDashboardPage() {
       ) : (
         <ul className="flex flex-col gap-3">
           {filtered.map((u, i) => (
-            <UserRow key={u.id} user={u} index={i} />
+            <UserRow key={u.id} user={u} index={i} showInstructor={isSuper} />
           ))}
         </ul>
       )}
 
-      <InviteUserDialog open={inviteOpen} onClose={() => setInviteOpen(false)} />
+      <UserFormDialog open={inviteOpen} onClose={() => setInviteOpen(false)} />
     </div>
   );
 }

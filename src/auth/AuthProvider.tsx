@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useQueryClient } from '@tanstack/react-query';
 import i18n from '../i18n';
 import { api, onUnauthorized, refreshSession, setAccessToken, type Session } from '../lib/api';
-import type { User } from '../lib/types';
+import { isStaff, type User } from '../lib/types';
 
 interface AuthContextValue {
   user: User | null;
@@ -86,4 +86,4 @@ export function useAuth() {
   return ctx;
 }
 
-export const homeFor = (user: User | null) => (user?.role === 'ADMIN' ? '/admin' : '/today');
+export const homeFor = (user: User | null) => (isStaff(user?.role) ? '/admin' : '/today');
