@@ -78,11 +78,11 @@ export function CycleRing({ cycle, today, children }: CycleRingProps) {
           );
         })}
         {cycle.days.map((d, i) => {
-          if (!d.isPeak && !d.peakCount) return null;
+          if (!d.isPeak && !d.peakCount && !d.changeCount) return null;
           const p = polar((i + 0.5) * step, R + STROKE + 2);
           return (
-            <text key={`p${d.date}`} x={p.x} y={p.y} textAnchor="middle" dominantBaseline="central" className="fill-accent font-display text-[13px] font-bold">
-              {d.isPeak ? t('stamps.peakShort') : d.peakCount}
+            <text key={`p${d.date}`} x={p.x} y={p.y} textAnchor="middle" dominantBaseline="central" className={`${d.changeCount ? 'fill-primary' : 'fill-accent'} font-display text-[13px] font-bold`}>
+              {d.isPeak ? t('stamps.peakShort') : (d.peakCount ?? d.changeCount)}
             </text>
           );
         })}

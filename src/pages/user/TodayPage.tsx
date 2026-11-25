@@ -9,6 +9,7 @@ import { StatsGrid } from '../../components/chart/StatsGrid';
 import { FeedbackList } from '../../components/FeedbackList';
 import { Button } from '../../components/ui/Button';
 import { Card, SectionTitle } from '../../components/ui/Card';
+import { useRuleText } from '../../components/RulesPanel';
 import { SectionLoader } from '../../components/ui/Spinner';
 import { useCycles, useFeedback, useMarkFeedbackRead } from '../../hooks/queries';
 import { formatDate, todayIso } from '../../lib/dates';
@@ -24,7 +25,7 @@ function ObservationSummary({ day }: { day: CycleDay }) {
   const o = day.observation!;
   return (
     <div className="flex items-center gap-4">
-      <Stamp stamp={day.stamp} size="lg" isPeak={day.isPeak} peakCount={day.peakCount} intercourse={o.intercourse} />
+      <Stamp stamp={day.stamp} size="lg" isPeak={day.isPeak} peakCount={day.peakCount} changeCount={day.changeCount} intercourse={o.intercourse} />
       <dl className="grid flex-1 grid-cols-1 gap-1 text-sm">
         <div className="flex justify-between gap-2">
           <dt className="text-muted">{t('observation.sensation.label')}</dt>
@@ -54,6 +55,8 @@ export function TodayPage() {
   const current = cycles.data?.cycles.find((c) => c.isCurrent);
   const todayDay = current?.days.find((d) => d.date === today);
   const unread = feedback.data?.filter((f) => !f.readAt) ?? [];
+  const ruleText = useRuleText();
+  const rule = todayDay ? ruleText(todayDay) : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -93,6 +96,9 @@ export function TodayPage() {
               {current.peakDay && (
                 <span className="rounded-full bg-accent-soft px-3 py-1 text-accent">{t('today.peakConfirmed', { day: current.peakDay })}</span>
               )}
+              {todayDay?.changeCount && (
+                <span className="rounded-full bg-primary-soft px-3 py-1 text-primary">{t('rules.day.CHANGE_COUNT.title', { count: todayDay.changeCount })}</span>
+              )}
               {todayDay?.peakCount && (
                 <span className="rounded-full bg-primary-soft px-3 py-1 text-primary">{t('today.peakCount', { count: todayDay.peakCount })}</span>
               )}
@@ -108,7 +114,8 @@ export function TodayPage() {
                 </span>
                 <div>
                   <h2 className="font-display text-xl font-bold">{t(`fertility.${todayDay?.fertility ?? 'UNKNOWN'}.title`)}</h2>
-                  <p className="mt-1 text-sm text-muted">{t(`fertility.${todayDay?.fertility ?? 'UNKNOWN'}.hint`)}</p>
+                  {rule && <p className="mt-1 text-sm font-semibold text-primary">{rule.title}</p>}
+                  <p className="mt-1 text-sm text-muted">{rule?.text ?? t(`fertility.${todayDay?.fertility ?? 'UNKNOWN'}.hint`)}</p>
                 </div>
               </div>
             </Card>
@@ -148,7 +155,7 @@ export function TodayPage() {
                   <li key={d.date}>
                     <Link to={`/log/${d.date}`} className="flex min-w-11 flex-col items-center gap-1 rounded-xl py-1 hover:bg-ink/[0.05] sm:p-1" aria-label={formatDate(d.date, 'PPPP', i18n.language)}>
                       <span className="text-[11px] font-semibold capitalize text-muted">{formatDate(d.date, 'EEEEEE', i18n.language)}</span>
-                      <Stamp stamp={d.stamp} size="sm" className="sm:size-10 sm:rounded-xl sm:text-sm" isPeak={d.isPeak} peakCount={d.peakCount} intercourse={d.observation?.intercourse} decorative />
+                      <Stamp stamp={d.stamp} size="sm" className="sm:size-10 sm:rounded-xl sm:text-sm" isPeak={d.isPeak} peakCount={d.peakCount} changeCount={d.changeCount} intercourse={d.observation?.intercourse} decorative />
                       <span className="text-[11px] text-muted">{d.dayOfCycle}</span>
                     </Link>
                   </li>

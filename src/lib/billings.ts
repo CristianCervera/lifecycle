@@ -16,3 +16,23 @@ export const EMPTY_OBSERVATION: ObservationData = {
   intercourse: false,
   notes: '',
 };
+
+import { buildCycles, DRY_BIP, type ObservationInput } from './billings-engine';
+import type { CycleDay, CyclesResponse } from './types';
+
+/**
+ * Interprets `date` as if `form` were saved: rebuilds the chart from the cached observations
+ * with the same rules engine as the server, so the rule and stamp update live.
+ */
+export function previewDay(data: CyclesResponse | undefined, date: string, form: ObservationData, today: string): CycleDay | null {
+  const observations: ObservationInput[] = [];
+  for (const cycle of data?.cycles ?? [])
+    for (const d of cycle.days) if (d.observation && d.date !== date) observations.push(d.observation);
+  observations.push({ ...form, date, notes: form.notes ?? null });
+  const cycles = buildCycles(observations, today > date ? today : date, data?.bip ?? DRY_BIP);
+  for (const c of cycles) {
+    const day = c.days.find((d) => d.date === date);
+    if (day) return day as CycleDay;
+  }
+  return null;
+}

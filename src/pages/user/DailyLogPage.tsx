@@ -13,7 +13,8 @@ import { SectionLoader } from '../../components/ui/Spinner';
 import { useToast } from '../../components/ui/Toast';
 import { useCycles, useDeleteObservation, useObservation, useSaveObservation } from '../../hooks/queries';
 import { useErrorMessage } from '../../hooks/useErrorMessage';
-import { EMPTY_OBSERVATION, previewStamp } from '../../lib/billings';
+import { EMPTY_OBSERVATION, previewDay, previewStamp } from '../../lib/billings';
+import { RulesPanel } from '../../components/RulesPanel';
 import { cn } from '../../lib/cn';
 import { formatDate, shiftIso, todayIso } from '../../lib/dates';
 import type { Bleeding, Mucus, ObservationData, Sensation } from '../../lib/types';
@@ -75,6 +76,10 @@ function DailyLogForm({ date }: { date: string }) {
     return { bleeding, sensation, mucus, peak, intercourse, notes: notes ?? '' };
   }, [existing.data]);
   const dirty = JSON.stringify({ ...form, notes: form.notes ?? '' }) !== JSON.stringify({ ...saved, notes: saved.notes ?? '' });
+
+  // Live interpretation of the day with the method rules (same engine as the server)
+  const preview = useMemo(() => previewDay(cycles.data, date, form, today), [cycles.data, date, form, today]);
+  const previewStampValue = preview?.stamp ?? previewStamp(form);
 
   /** Moves to another day, asking first if there are unsaved changes. */
   const goTo = (target: string) => {
@@ -157,6 +162,8 @@ function DailyLogForm({ date }: { date: string }) {
       ) : (
         <div className="grid gap-5 lg:grid-cols-[1fr_300px] lg:items-start">
           <div className="flex flex-col gap-5">
+            <RulesPanel day={preview} bip={cycles.data?.bip} />
+
             <Card>
               <SectionTitle className="mb-1">{t('observation.bleeding.label')}</SectionTitle>
               <p className="mb-4 font-semibold">{t('observation.bleeding.question')}</p>
@@ -225,11 +232,11 @@ function DailyLogForm({ date }: { date: string }) {
             )}
           >
             <div className="flex items-center gap-3 lg:flex-col lg:text-center">
-              <Stamp stamp={previewStamp(form)} isPeak={form.peak} intercourse={form.intercourse} size="lg" className="lg:size-24 lg:text-3xl lg:rounded-3xl" />
+              <Stamp stamp={previewStampValue} isPeak={preview?.isPeak ?? form.peak} peakCount={preview?.peakCount} changeCount={preview?.changeCount} intercourse={form.intercourse} size="lg" className="lg:size-24 lg:text-3xl lg:rounded-3xl" />
               <div className="hidden lg:block">
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">{t('log.preview')}</p>
-                <p className="font-display text-xl font-bold">{t(`stamps.${previewStamp(form)}.label`)}</p>
-                <p className="text-sm text-muted">{t(`stamps.${previewStamp(form)}.desc`)}</p>
+                <p className="font-display text-xl font-bold">{t(`stamps.${previewStampValue}.label`)}</p>
+                <p className="text-sm text-muted">{t(`stamps.${previewStampValue}.desc`)}</p>
               </div>
             </div>
             <Button size="lg" className="flex-1" onClick={onSave} loading={save.isPending} disabled={isFuture}>

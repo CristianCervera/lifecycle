@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { Eye, GraduationCap, PenLine, Repeat, Crown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { StampLegend } from '../../components/chart/Stamp';
+import { RulesList } from '../../components/RulesPanel';
 import { Card, PageHeader, SectionTitle } from '../../components/ui/Card';
 
 const STEPS = [
@@ -36,6 +37,12 @@ export function LearnPage() {
           </motion.li>
         ))}
       </ol>
+
+      <Card>
+        <SectionTitle className="mb-4">{t('rules.all')}</SectionTitle>
+        <RulesList />
+        <p className="mt-3 text-xs text-muted">{t('rules.goal')}</p>
+      </Card>
 
       <Card>
         <SectionTitle className="mb-4">{t('learn.stampsTitle')}</SectionTitle>

@@ -25,15 +25,17 @@ interface StampProps {
   size?: keyof typeof sizes;
   isPeak?: boolean;
   peakCount?: number | null;
+  /** 1-2-3 after a change (Early Day Rule 4). */
+  changeCount?: number | null;
   intercourse?: boolean;
   className?: string;
   decorative?: boolean;
 }
 
-export function Stamp({ stamp, size = 'md', isPeak, peakCount, intercourse, className, decorative }: StampProps) {
+export function Stamp({ stamp, size = 'md', isPeak, peakCount, changeCount, intercourse, className, decorative }: StampProps) {
   const { t } = useTranslation();
-  const showBaby = stamp === 'WHITE' && !isPeak && !peakCount && size !== 'xs';
-  const label = [t(`stamps.${stamp}.label`), isPeak ? t('stamps.peak') : null, peakCount ? `P+${peakCount}` : null]
+  const showBaby = stamp === 'WHITE' && !isPeak && !peakCount && !changeCount && size !== 'xs';
+  const label = [t(`stamps.${stamp}.label`), isPeak ? t('stamps.peak') : null, peakCount ? `P+${peakCount}` : null, changeCount ? t('stamps.changeCount', { count: changeCount }) : null]
     .filter(Boolean)
     .join(' · ');
 
@@ -49,6 +51,8 @@ export function Stamp({ stamp, size = 'md', isPeak, peakCount, intercourse, clas
         <span className={cn(stamp === 'RED' || stamp === 'GREEN' ? 'text-white' : 'text-accent')}>{t('stamps.peakShort')}</span>
       ) : peakCount ? (
         <span className="text-accent">{peakCount}</span>
+      ) : changeCount ? (
+        <span className={cn(stamp === 'GREEN' ? 'text-white' : 'text-primary')}>{changeCount}</span>
       ) : showBaby ? (
         <Baby className="size-[55%] opacity-80" strokeWidth={2.2} />
       ) : null}
