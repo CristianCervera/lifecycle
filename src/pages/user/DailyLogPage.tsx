@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { CalendarDays, ChevronLeft, ChevronRight, Crown, Droplet, Heart, Lightbulb, Trash2 } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Crown, Droplet, Heart, Lightbulb, Sparkles, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { MonthCalendar, type DayMark } from '../../components/chart/MonthCalendar';
 import { Stamp } from '../../components/chart/Stamp';
@@ -8,6 +8,7 @@ import { Dialog } from '../../components/ui/Dialog';
 import { Button } from '../../components/ui/Button';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { ChoiceGroup, Toggle } from '../../components/ui/Choice';
+import { suggestMucus, suggestSensation } from '../../lib/suggest';
 import { TextArea } from '../../components/ui/Field';
 import { SectionLoader } from '../../components/ui/Spinner';
 import { useToast } from '../../components/ui/Toast';
@@ -62,6 +63,21 @@ function DailyLogForm({ date }: { date: string }) {
   const remove = useDeleteObservation();
   const [form, setForm] = useState<ObservationData>(EMPTY_OBSERVATION);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [periodOn, setPeriodOn] = useState(false);
+  /** Whether the option was picked by hand (then typing only suggests, it does not change it). */
+  const manual = useRef({ sensation: false, mucus: false });
+  const sensationSuggestion = suggestSensation(form.sensationText ?? '');
+  const mucusSuggestion = suggestMucus(form.mucusText ?? '');
+
+  /** Own words typed: store them and, unless the option was picked by hand, select the suggested one. */
+  const onOwnWords = (field: 'sensation' | 'mucus', text: string) => {
+    const suggestion = field === 'sensation' ? suggestSensation(text) : suggestMucus(text);
+    setForm((f) => ({
+      ...f,
+      [field === 'sensation' ? 'sensationText' : 'mucusText']: text,
+      ...(suggestion && !manual.current[field] ? { [field]: suggestion } : {}),
+    }));
+  };
   const cycles = useCycles();
 
   // Recorded days, to paint the calendar with their stamps
@@ -74,10 +90,11 @@ function DailyLogForm({ date }: { date: string }) {
 
   const saved = useMemo<ObservationData>(() => {
     if (!existing.data) return EMPTY_OBSERVATION;
-    const { bleeding, sensation, mucus, peak, intercourse, notes, symbol } = existing.data;
-    return { bleeding, sensation, mucus, peak, intercourse, notes: notes ?? '', symbol: symbol ?? null };
+    const { bleeding, sensation, mucus, peak, intercourse, notes, symbol, sensationText, mucusText } = existing.data;
+    return { bleeding, sensation, mucus, peak, intercourse, notes: notes ?? '', symbol: symbol ?? null, sensationText: sensationText ?? '', mucusText: mucusText ?? '' };
   }, [existing.data]);
-  const dirty = JSON.stringify({ ...form, notes: form.notes ?? '' }) !== JSON.stringify({ ...saved, notes: saved.notes ?? '' });
+  const norm = (f: ObservationData) => JSON.stringify({ ...f, notes: f.notes ?? '', sensationText: f.sensationText ?? '', mucusText: f.mucusText ?? '', symbol: f.symbol ?? null });
+  const dirty = norm(form) !== norm(saved);
 
   // Live interpretation of the day with the method rules (same engine as the server)
   const preview = useMemo(() => previewDay(cycles.data, date, form, today), [cycles.data, date, form, today]);
@@ -92,14 +109,22 @@ function DailyLogForm({ date }: { date: string }) {
   };
 
   useEffect(() => {
-    if (existing.data) setForm(saved);
+    if (existing.data) {
+      setForm(saved);
+      setPeriodOn(saved.bleeding !== 'NONE');
+      // The saved option only counts as a manual choice if it differs from what its saved text suggests.
+      manual.current = {
+        sensation: !!saved.sensationText && suggestSensation(saved.sensationText) !== saved.sensation,
+        mucus: !!saved.mucusText && suggestMucus(saved.mucusText) !== saved.mucus,
+      };
+    }
   }, [existing.data, saved]);
 
   const set = <K extends keyof ObservationData>(key: K, value: ObservationData[K]) => setForm((f) => ({ ...f, [key]: value }));
 
   const onSave = () =>
     save.mutate(
-      { date, data: { ...form, notes: form.notes?.trim() || null } },
+      { date, data: { ...form, notes: form.notes?.trim() || null, sensationText: form.sensationText?.trim() || null, mucusText: form.mucusText?.trim() || null } },
       {
         onSuccess: () => {
           toast(t('log.saveSuccess'));
@@ -166,55 +191,74 @@ function DailyLogForm({ date }: { date: string }) {
           <div className="flex flex-col gap-5">
             <RulesPanel day={preview} bip={cycles.data?.bip} />
 
-            <Card>
-              <SectionTitle className="mb-1">{t('observation.bleeding.label')}</SectionTitle>
-              <p className="mb-4 font-semibold">{t('observation.bleeding.question')}</p>
-              <ChoiceGroup<Bleeding>
-                label={t('observation.bleeding.label')}
-                value={form.bleeding}
-                onChange={(v) => set('bleeding', v)}
-                columns={5}
-                compact
-                options={(['NONE', 'SPOTTING', 'LIGHT', 'MODERATE', 'HEAVY'] as const).map((v, i) => ({
-                  value: v,
-                  title: t(`observation.bleeding.${v}`),
-                  icon: v === 'SPOTTING' ? <Stamp stamp="SPOTTING" size="xs" decorative /> : <DropLevel level={i === 0 ? 0 : i - 1} />,
-                }))}
+            {/* Bleeding is only asked when the period / bleeding option is on */}
+            <Card className="flex flex-col gap-4">
+              <Toggle
+                label={t('observation.bleeding.toggle')}
+                hint={t('observation.bleeding.toggleHint')}
+                checked={periodOn}
+                onChange={(on) => {
+                  setPeriodOn(on);
+                  set('bleeding', on ? 'MODERATE' : 'NONE');
+                }}
+                icon={<Droplet className="size-5" />}
               />
+              {periodOn && (
+                <ChoiceGroup<Bleeding>
+                  label={t('observation.bleeding.label')}
+                  value={form.bleeding}
+                  onChange={(v) => set('bleeding', v)}
+                  columns={4}
+                  compact
+                  options={(['SPOTTING', 'LIGHT', 'MODERATE', 'HEAVY'] as const).map((v, i) => ({
+                    value: v,
+                    title: t(`observation.bleeding.${v}`),
+                    icon: v === 'SPOTTING' ? <Stamp stamp="NONE" symbol="SPOTTING" size="xs" decorative /> : <DropLevel level={i} />,
+                  }))}
+                />
+              )}
             </Card>
 
-            <Card>
-              <SectionTitle className="mb-1">{t('observation.sensation.label')}</SectionTitle>
-              <p className="mb-4 font-semibold">{t('observation.sensation.question')}</p>
-              <ChoiceGroup<Sensation>
-                label={t('observation.sensation.label')}
-                value={form.sensation}
-                onChange={(v) => set('sensation', v)}
-                columns={4}
-                options={(['DRY', 'MOIST', 'WET', 'SLIPPERY'] as const).map((v) => ({
-                  value: v,
-                  title: t(`observation.sensation.${v}.title`),
-                  desc: t(`observation.sensation.${v}.desc`),
-                  icon: <SensationIcon value={v} />,
-                }))}
-              />
-            </Card>
+            <OwnWordsCard<Sensation>
+              section={t('observation.sensation.label')}
+              question={t('observation.sensation.question')}
+              placeholder={t('observation.sensation.placeholder')}
+              text={form.sensationText ?? ''}
+              onText={(text) => onOwnWords('sensation', text)}
+              value={form.sensation}
+              suggestion={sensationSuggestion}
+              onPick={(v) => {
+                manual.current.sensation = true;
+                set('sensation', v);
+              }}
+              columns={4}
+              options={(['DRY', 'MOIST', 'WET', 'SLIPPERY'] as const).map((v) => ({
+                value: v,
+                title: t(`observation.sensation.${v}.title`),
+                desc: t(`observation.sensation.${v}.desc`),
+                icon: <SensationIcon value={v} />,
+              }))}
+            />
 
-            <Card>
-              <SectionTitle className="mb-1">{t('observation.mucus.label')}</SectionTitle>
-              <p className="mb-4 font-semibold">{t('observation.mucus.question')}</p>
-              <ChoiceGroup<Mucus>
-                label={t('observation.mucus.label')}
-                value={form.mucus}
-                onChange={(v) => set('mucus', v)}
-                columns={2}
-                options={(['NONE', 'STICKY', 'CREAMY', 'CLOUDY_STRETCHY', 'CLEAR_STRETCHY'] as const).map((v) => ({
-                  value: v,
-                  title: t(`observation.mucus.${v}.title`),
-                  desc: t(`observation.mucus.${v}.desc`),
-                }))}
-              />
-            </Card>
+            <OwnWordsCard<Mucus>
+              section={t('observation.mucus.label')}
+              question={t('observation.mucus.question')}
+              placeholder={t('observation.mucus.placeholder')}
+              text={form.mucusText ?? ''}
+              onText={(text) => onOwnWords('mucus', text)}
+              value={form.mucus}
+              suggestion={mucusSuggestion}
+              onPick={(v) => {
+                manual.current.mucus = true;
+                set('mucus', v);
+              }}
+              columns={2}
+              options={(['NONE', 'STICKY', 'CREAMY', 'CLOUDY_STRETCHY', 'CLEAR_STRETCHY'] as const).map((v) => ({
+                value: v,
+                title: t(`observation.mucus.${v}.title`),
+                desc: t(`observation.mucus.${v}.desc`),
+              }))}
+            />
 
             <SymbolPicker
               value={form.symbol}
@@ -282,5 +326,57 @@ function DailyLogForm({ date }: { date: string }) {
         </div>
       </Dialog>
     </div>
+  );
+}
+
+interface OwnWordsCardProps<T extends string> {
+  section: string;
+  question: string;
+  placeholder: string;
+  text: string;
+  onText: (text: string) => void;
+  value: T;
+  suggestion: T | null;
+  onPick: (value: T) => void;
+  options: { value: T; title: string; desc?: string; icon?: React.ReactNode }[];
+  columns: 2 | 4;
+}
+
+/** «Describe it in your own words» + the option suggested from what was written. */
+function OwnWordsCard<T extends string>({ section, question, placeholder, text, onText, value, suggestion, onPick, options, columns }: OwnWordsCardProps<T>) {
+  const { t } = useTranslation();
+  const suggested = options.find((o) => o.value === suggestion);
+  return (
+    <Card>
+      <SectionTitle className="mb-1">{section}</SectionTitle>
+      <TextArea compact label={question} placeholder={placeholder} value={text} maxLength={200} onChange={(e) => onText(e.target.value)} autoComplete="off" />
+      <p className="mb-3 mt-2 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted" aria-live="polite">
+        {suggested ? (
+          <>
+            <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+            {t('observation.suggestion', { option: suggested.title })}
+            {value !== suggested.value && (
+              <button type="button" onClick={() => onPick(suggested.value)} className="-my-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2 font-bold text-primary hover:underline">
+                {t('observation.useSuggestion')}
+              </button>
+            )}
+          </>
+        ) : text.trim() ? (
+          t('observation.noSuggestion')
+        ) : (
+          t('observation.ownWordsHint')
+        )}
+      </p>
+      <ChoiceGroup<T>
+        label={section}
+        value={value}
+        onChange={onPick}
+        columns={columns}
+        options={options.map((o) => ({
+          ...o,
+          badge: o.value === suggestion ? <Sparkles className="size-3.5 text-primary" aria-label={t('observation.suggested')} /> : undefined,
+        }))}
+      />
+    </Card>
   );
 }

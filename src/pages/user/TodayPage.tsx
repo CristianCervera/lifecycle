@@ -29,11 +29,17 @@ function ObservationSummary({ day }: { day: CycleDay }) {
       <dl className="grid flex-1 grid-cols-1 gap-1 text-sm">
         <div className="flex justify-between gap-2">
           <dt className="text-muted">{t('observation.sensation.label')}</dt>
-          <dd className="font-semibold">{t(`observation.sensation.${o.sensation}.title`)}</dd>
+          <dd className="text-right font-semibold">
+            {t(`observation.sensation.${o.sensation}.title`)}
+            {o.sensationText && <span className="block text-xs font-normal italic text-muted">“{o.sensationText}”</span>}
+          </dd>
         </div>
         <div className="flex justify-between gap-2">
           <dt className="text-muted">{t('observation.mucus.label')}</dt>
-          <dd className="font-semibold">{t(`observation.mucus.${o.mucus}.title`)}</dd>
+          <dd className="text-right font-semibold">
+            {t(`observation.mucus.${o.mucus}.title`)}
+            {o.mucusText && <span className="block text-xs font-normal italic text-muted">“{o.mucusText}”</span>}
+          </dd>
         </div>
         <div className="flex justify-between gap-2">
           <dt className="text-muted">{t('observation.bleeding.label')}</dt>

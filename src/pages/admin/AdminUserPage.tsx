@@ -209,6 +209,16 @@ function ChartSupervision({ user }: { user: User }) {
                 {t(`observation.sensation.${selectedDay.observation.sensation}.title`)} · {t(`observation.mucus.${selectedDay.observation.mucus}.title`)} ·{' '}
                 {t(`observation.bleeding.${selectedDay.observation.bleeding}`)}
               </p>
+              {selectedDay.observation.sensationText && (
+                <p className="mt-1 text-muted">
+                  {t('observation.sensation.label')}: <span className="italic">“{selectedDay.observation.sensationText}”</span>
+                </p>
+              )}
+              {selectedDay.observation.mucusText && (
+                <p className="text-muted">
+                  {t('observation.mucus.label')}: <span className="italic">“{selectedDay.observation.mucusText}”</span>
+                </p>
+              )}
               {selectedDay.observation.notes && <p className="mt-1 italic text-muted">“{selectedDay.observation.notes}”</p>}
             </div>
           )}

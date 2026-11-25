@@ -83,9 +83,11 @@ export const PasswordField = forwardRef<HTMLInputElement, FieldProps>(function P
 
 interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label: string;
+  /** Two-line field instead of the tall notes box. */
+  compact?: boolean;
 }
 
-export function TextArea({ label, className, id, ...props }: TextAreaProps) {
+export function TextArea({ label, className, id, compact, ...props }: TextAreaProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
   return (
@@ -93,7 +95,7 @@ export function TextArea({ label, className, id, ...props }: TextAreaProps) {
       <label htmlFor={inputId} className="text-sm font-semibold text-ink">
         {label}
       </label>
-      <textarea id={inputId} className={cn(inputClass, 'min-h-24 resize-y')} {...props} />
+      <textarea id={inputId} className={cn(inputClass, compact ? 'min-h-0 resize-none' : 'min-h-24 resize-y')} rows={compact ? 2 : undefined} {...props} />
     </div>
   );
 }
