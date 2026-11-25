@@ -61,3 +61,17 @@ export async function unsubscribeThisDevice() {
   await api.delete('/push/subscriptions', { endpoint: sub.endpoint }).catch(() => undefined);
   await sub.unsubscribe();
 }
+
+/** Default time of the nightly reminder. */
+export const DEFAULT_REMINDER_TIME = '20:00';
+export const deviceTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid';
+
+/**
+ * Asks for permission (call it from a tap), registers this device and turns on the
+ * nightly reminder. Returns the resulting permission.
+ */
+export async function enableDailyReminder(time = DEFAULT_REMINDER_TIME): Promise<NotificationPermission> {
+  const permission = await subscribeThisDevice();
+  if (permission === 'granted') await api.put('/reminders', { enabled: true, time, timeZone: deviceTimeZone() });
+  return permission;
+}

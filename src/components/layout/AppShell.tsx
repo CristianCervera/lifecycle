@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthProvider';
 import { cn } from '../../lib/cn';
 import { useScrollCompact } from '../../hooks/useScrollCompact';
+import { NotificationPrompt } from '../NotificationPrompt';
 import { todayIso } from '../../lib/dates';
 import { isStaff } from '../../lib/types';
 import { Avatar } from '../ui/Card';
@@ -110,6 +111,8 @@ export function AppShell() {
             )}
           </div>
         </header>
+
+        {user?.role === 'USER' && <NotificationPrompt />}
 
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-32 pt-4 sm:px-8 lg:pb-12 lg:pt-10">
           {/* Enter-only transition: the new route renders and starts fetching at once */}
