@@ -38,7 +38,7 @@ export function ForgotPasswordPage() {
           <MailCheck className="size-8" />
         </span>
         <p className="text-lg">{t('auth.forgotSent', { email: email.trim() })}</p>
-        <Link to="/login" className="font-semibold text-primary hover:underline">
+        <Link to="/login" className="inline-flex min-h-11 items-center justify-center font-semibold text-primary hover:underline">
           {t('auth.backToLogin')}
         </Link>
       </div>
@@ -60,7 +60,7 @@ export function ForgotPasswordPage() {
       <Button type="submit" size="lg" block loading={loading} disabled={!EMAIL_RE.test(email.trim())}>
         {t('auth.forgotSubmit')}
       </Button>
-      <Link to="/login" className="text-center text-sm font-semibold text-primary hover:underline">
+      <Link to="/login" className="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-primary hover:underline">
         {t('auth.backToLogin')}
       </Link>
     </form>

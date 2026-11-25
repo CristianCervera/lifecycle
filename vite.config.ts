@@ -15,10 +15,10 @@ export default defineConfig({
         name: 'Lifecycle · Billings Method',
         short_name: 'Lifecycle',
         description: 'Chart your cycle with the Billings Ovulation Method',
-        theme_color: '#6d2e63',
-        background_color: '#faf6f2',
+        theme_color: '#1e536e',
+        background_color: '#f4f7f8',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         start_url: '/',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },

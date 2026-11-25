@@ -27,7 +27,7 @@ export function ChartPage() {
         <>
           <StatsGrid stats={cycles.data.stats} />
           <details className="group rounded-3xl border border-line/70 bg-surface p-5">
-            <summary className="cursor-pointer list-none text-sm font-bold text-primary">{t('stamps.legend')}</summary>
+            <summary className="-my-2 flex min-h-11 cursor-pointer list-none items-center text-sm font-bold text-primary">{t('stamps.legend')}</summary>
             <div className="mt-4">
               <StampLegend />
             </div>

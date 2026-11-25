@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import type { Cycle, Stamp } from '../../lib/types';
 
@@ -37,6 +37,7 @@ interface CycleRingProps {
 /** Circular representation of the current cycle: one segment per day, coloured with its stamp. */
 export function CycleRing({ cycle, today, children }: CycleRingProps) {
   const { t } = useTranslation();
+  const reduceMotion = useReducedMotion();
   const total = Math.max(28, cycle.length + 3);
   const step = 360 / total;
   const gap = Math.min(2.2, step * 0.22);
@@ -94,7 +95,7 @@ export function CycleRing({ cycle, today, children }: CycleRingProps) {
               fill="var(--surface)"
               stroke="var(--accent)"
               strokeWidth={3.5}
-              animate={{ scale: [1, 1.18, 1] }}
+              animate={reduceMotion ? undefined : { scale: [1, 1.18, 1] }}
               transition={{ repeat: Infinity, duration: 2.4 }}
               style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
             />

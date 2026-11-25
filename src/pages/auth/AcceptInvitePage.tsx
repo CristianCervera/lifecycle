@@ -50,7 +50,7 @@ export function AcceptInvitePage() {
         <p role="alert" className="rounded-2xl bg-accent-soft p-4 text-sm font-semibold text-accent">
           {errorMessage(invitation.error)}
         </p>
-        <Link to="/login" className="font-semibold text-primary hover:underline">
+        <Link to="/login" className="inline-flex min-h-11 items-center justify-center font-semibold text-primary hover:underline">
           {t('auth.backToLogin')}
         </Link>
       </div>

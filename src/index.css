@@ -3,47 +3,58 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #faf6f2;
-  --surface: #ffffff;
-  --surface-2: #f3ece7;
-  --ink: #2b1d2e;
-  --muted: #7a6a7d;
-  --line: #e8dfd9;
-  --primary: #6d2e63;
-  --primary-soft: #f3e3ef;
-  --on-primary: #ffffff;
-  --accent: #e0607e;
-  --accent-soft: #fde4ea;
-  --glow: rgba(224, 96, 126, 0.25);
+  /* Brand: #1E536E (deep teal). Fixed in both themes for gradients carrying white text. */
+  --brand: #1e536e;
+  --brand-2: #2e7f99;
 
-  --stamp-red: #e0485f;
-  --stamp-green: #5faf86;
+  --bg: #f4f7f8;
+  --surface: #ffffff;
+  --surface-2: #e8eff2;
+  --ink: #10222b;
+  --muted: #566b75;
+  --line: #d6e1e6;
+  --primary: #1e536e;
+  --primary-2: #2e7f99;
+  --primary-soft: #dcebf2;
+  --on-primary: #ffffff;
+  --accent: #a63f29;
+  --accent-soft: #fbe6e0;
+  --glow: rgba(30, 83, 110, 0.32);
+
+  --stamp-red: #d9435a;
+  --stamp-green: #3d9469;
   --stamp-white: #ffffff;
-  --stamp-white-line: #d9cfe0;
+  --stamp-white-line: #b7c8d0;
   --stamp-yellow: #f2c14e;
-  --stamp-none: #efe8e3;
+  --stamp-yellow-line: #c9971b;
+  --stamp-none: #e3eaee;
 }
 
 .dark {
-  --bg: #141017;
-  --surface: #1e1822;
-  --surface-2: #29212e;
-  --ink: #f4ecf2;
-  --muted: #ab9bb0;
-  --line: #3a3040;
-  --primary: #e39ad3;
-  --primary-soft: #3c2539;
-  --on-primary: #1b1020;
-  --accent: #ff8aa3;
-  --accent-soft: #42222b;
-  --glow: rgba(255, 138, 163, 0.22);
+  --brand: #1e536e;
+  --brand-2: #2b6f88;
 
-  --stamp-red: #ef6177;
-  --stamp-green: #6fc396;
-  --stamp-white: #f7f2f8;
-  --stamp-white-line: #a898ad;
+  --bg: #0c181e;
+  --surface: #132329;
+  --surface-2: #1b2f38;
+  --ink: #e7f0f3;
+  --muted: #9db2bc;
+  --line: #29404a;
+  --primary: #86c3dd;
+  --primary-2: #5cb0cc;
+  --primary-soft: #163847;
+  --on-primary: #071c26;
+  --accent: #f29479;
+  --accent-soft: #3b231d;
+  --glow: rgba(134, 195, 221, 0.22);
+
+  --stamp-red: #ec5f74;
+  --stamp-green: #5cbf8c;
+  --stamp-white: #f3f8fa;
+  --stamp-white-line: #8aa3ae;
   --stamp-yellow: #f4cb63;
-  --stamp-none: #2f2734;
+  --stamp-yellow-line: #f4cb63;
+  --stamp-none: #22363f;
 }
 
 @theme inline {
@@ -57,7 +68,10 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-primary: var(--primary);
+  --color-primary-2: var(--primary-2);
   --color-primary-soft: var(--primary-soft);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
   --color-on-primary: var(--on-primary);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
@@ -67,6 +81,7 @@
   --color-stamp-white: var(--stamp-white);
   --color-stamp-white-line: var(--stamp-white-line);
   --color-stamp-yellow: var(--stamp-yellow);
+  --color-stamp-yellow-line: var(--stamp-yellow-line);
   --color-stamp-none: var(--stamp-none);
 }
 
@@ -104,11 +119,14 @@
   .bg-aurora {
     background:
       radial-gradient(60% 50% at 10% 0%, var(--primary-soft) 0%, transparent 70%),
-      radial-gradient(50% 40% at 100% 10%, var(--accent-soft) 0%, transparent 70%),
+      radial-gradient(50% 40% at 100% 10%, color-mix(in srgb, var(--primary-2) 14%, transparent) 0%, transparent 70%),
       var(--bg);
   }
+  .bg-brand-gradient {
+    background-image: linear-gradient(135deg, var(--brand), var(--brand-2));
+  }
   .text-gradient {
-    background: linear-gradient(120deg, var(--primary), var(--accent));
+    background: linear-gradient(120deg, var(--primary), var(--primary-2));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

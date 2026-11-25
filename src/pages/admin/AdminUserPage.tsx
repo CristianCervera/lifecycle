@@ -80,7 +80,7 @@ export function AdminUserPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link to="/admin" className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-muted hover:text-ink">
+      <Link to="/admin" className="-ml-2 inline-flex min-h-11 items-center gap-1.5 self-start rounded-full px-2 text-sm font-semibold text-muted hover:text-ink">
         <ArrowLeft className="size-4" /> {t('common.back')}
       </Link>
 
@@ -173,7 +173,7 @@ export function AdminUserPage() {
               {selectedDate ? (
                 <Badge tone="primary">
                   {t('admin.feedbackAboutDay', { date: formatDate(selectedDate, 'd MMM', i18n.language) })}
-                  <button type="button" onClick={() => setSelectedDate(null)} aria-label={t('common.close')}>
+                  <button type="button" onClick={() => setSelectedDate(null)} aria-label={t('common.close')} className="-my-3 -mr-2 grid size-11 place-items-center">
                     <X className="size-3" />
                   </button>
                 </Badge>
@@ -190,7 +190,7 @@ export function AdminUserPage() {
               onChange={(e) => setMessage(e.target.value)}
               maxLength={2000}
               placeholder={t('admin.feedbackPlaceholder', { name: u.firstName })}
-              className="min-h-24 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-sm focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
+              className="min-h-24 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-base sm:text-sm focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15"
             />
             <Button type="submit" size="sm" className="self-end" loading={actions.sendFeedback.isPending} disabled={!message.trim()}>
               <Send className="size-4" /> {t('admin.send')}

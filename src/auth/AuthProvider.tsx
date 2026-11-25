@@ -10,6 +10,8 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<User>;
   startSession: (session: Session) => void;
   logout: () => Promise<void>;
+  /** Clears the local session (e.g. after the account was deleted). */
+  endSession: () => void;
   setUser: (user: User) => void;
 }
 
@@ -72,8 +74,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clear]);
 
   const value = useMemo(
-    () => ({ user, status, login, startSession, logout, setUser }),
-    [user, status, login, startSession, logout, setUser],
+    () => ({ user, status, login, startSession, logout, endSession: clear, setUser }),
+    [user, status, login, startSession, logout, clear, setUser],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -16,7 +16,7 @@ npm install
 npm run dev        # http://localhost:5173  (proxy /api → http://localhost:4000)
 ```
 
-Entra con la admin del seed (`admin@lifecycle.app` / `ChangeMe123!` por defecto), invita a una usuaria y abre el enlace que aparece en la consola del backend.
+Entra con el admin del seed (`admin@lifecycle.app` / `ChangeMe123!` por defecto), invita a un usuario y abre el enlace que aparece en la consola del backend.
 
 | Script | |
 | --- | --- |
@@ -32,16 +32,16 @@ Se despliega en Render junto con la API mediante el Blueprint [`render.yaml` de 
 
 ## Pantallas
 
-**Usuaria**
-- **Hoy** – anillo del ciclo con un segmento-sello por día, día del ciclo, fase (seco / posible fertilidad / fértil / infértil), Pico y cuenta 1-2-3, observación de hoy, últimos 7 días, comentarios de la instructora y promedios.
+**Usuario**
+- **Hoy** – anillo del ciclo con un segmento-sello por día, día del ciclo, fase (seco / posible fertilidad / fértil / infértil), Pico y cuenta 1-2-3, observación de hoy, últimos 7 días, comentarios del instructor y promedios.
 - **Registrar** – sangrado, sensación, aspecto, Pico, relación y notas, con vista previa del sello; navegación entre días.
 - **Gráfica** – cada ciclo como fila de sellos (estilo gráfica Billings clásica); toca un día para editarlo.
 - **Aprender** – guía breve del método y leyenda de sellos.
 - **Ajustes** – perfil, idioma, tema claro/oscuro/sistema, contraseña.
 
-**Administradora**
-- **Panel** – métricas, buscador, filtros por estado e invitación de usuarias (envía correo).
-- **Ficha de usuaria** – sus gráficas, comentarios (generales o sobre un día concreto), reenviar invitación, desactivar o eliminar.
+**Administrador**
+- **Panel** – métricas, buscador, filtros por estado e invitación de usuarios (envía correo).
+- **Ficha de usuario** – sus gráficas, comentarios (generales o sobre un día concreto), reenviar invitación, desactivar o eliminar.
 
 **Acceso** – login, completar registro desde la invitación, recuperar contraseña.
 
@@ -57,4 +57,4 @@ src/
   __tests__/    tests con Vitest
 ```
 
-> Herramienta educativa: no sustituye a una instructora cualificada ni al consejo médico.
+> Herramienta educativa: no sustituye a un instructor cualificado ni al consejo médico.

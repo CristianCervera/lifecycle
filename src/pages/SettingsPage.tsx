@@ -3,6 +3,7 @@ import { LogOut, Monitor, Moon, Smartphone, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthProvider';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { PrivacySection } from '../components/PrivacySection';
 import { Button } from '../components/ui/Button';
 import { Card, PageHeader, SectionTitle } from '../components/ui/Card';
 import { ChoiceGroup } from '../components/ui/Choice';
@@ -116,6 +117,8 @@ export function SettingsPage() {
             </Button>
           </form>
         </Card>
+
+        <PrivacySection />
 
         <Card className="flex flex-col gap-4">
           <SectionTitle>{t('settings.about')}</SectionTitle>

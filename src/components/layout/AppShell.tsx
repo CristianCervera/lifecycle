@@ -105,7 +105,7 @@ export function AppShell() {
                     cn(
                       'flex flex-col items-center gap-0.5 rounded-2xl px-3 py-1.5 text-[11px] font-semibold transition',
                       item.primary
-                        ? 'size-14 -translate-y-4 justify-center rounded-full bg-gradient-to-br from-primary to-accent px-0 text-white shadow-lg shadow-accent/30'
+                        ? 'size-14 -translate-y-4 justify-center rounded-full bg-brand-gradient px-0 text-white shadow-lg shadow-brand/30'
                         : isActive
                           ? 'text-primary'
                           : 'text-muted',
