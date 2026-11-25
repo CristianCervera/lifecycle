@@ -120,6 +120,8 @@ const en = {
       question: 'Did you notice any bleeding?',
       toggle: 'I have my period or bleeding',
       toggleHint: 'Turn it on to record the type of bleeding.',
+      startsCycle: 'It is my period: start a new cycle',
+      startsCycleHint: 'Without a Peak in this cycle, bleeding is not considered a period. Mark it only if your instructor confirms it is (e.g. the Peak was not recorded).',
       NONE: 'None',
       SPOTTING: 'Spotting',
       LIGHT: 'Light',
@@ -331,6 +333,10 @@ const en = {
       BIP_AVAILABLE: { title: 'Rule 2 · BIP day', text: 'Your Basic Infertile Pattern continues. Available in the evening, after observing all day, on alternate days.' },
       BIP_ALTERNATE_WAIT: { title: 'Rule 2 · Alternate days', text: 'There was intercourse yesterday: seminal fluid can confuse today’s observation. Wait until tomorrow.' },
       CHANGE: { title: 'Rule 3 · Point of change', text: 'There is a change from your BIP (mucus, sensation or bleeding). Consider these days fertile.' },
+      BLEEDING_CHANGE: {
+        title: 'Rule 3 · Bleeding without a Peak',
+        text: 'There has been no Peak in this cycle, so this bleeding is not a menstruation and does not start a new cycle: it may be due to high oestrogen and be fertile.',
+      },
       CHANGE_COUNT: { title: 'Rule 4 · Count {{count}} of 3', text: 'Your BIP has returned after a change. Count 3 days; on the evening of the 4th day the BIP rules apply again.' },
       PEAK_SIGN: { title: 'Most fertile sign', text: 'Slippery sensation or clear, stretchy mucus. If it changes tomorrow, today will have been the Peak.' },
       PEAK: { title: 'Peak Rule · Peak day', text: 'Last day of slippery sensation, the time of greatest fertility. Count the next 3 days.' },
@@ -341,9 +347,9 @@ const en = {
     list: {
       r1: { title: 'Early Day Rule 1', text: 'During menstruation, avoid intercourse on days of heavy bleeding.' },
       r2: { title: 'Early Day Rule 2', text: 'On days of your Basic Infertile Pattern (BIP), available in the evening and on alternate days.' },
-      r3: { title: 'Early Day Rule 3', text: 'When there is a change from the BIP (mucus, different sensation or bleeding), avoid intercourse: possible fertility.' },
+      r3: { title: 'Early Day Rule 3', text: 'When there is a change from the BIP (mucus, different sensation or bleeding, including bleeding not preceded by a Peak), avoid intercourse: possible fertility.' },
       r4: { title: 'Early Day Rule 4', text: 'When the BIP returns after a change, count 3 days (1, 2, 3). On the evening of the 4th day the BIP rules apply again.' },
-      peak: { title: 'Peak Rule', text: 'The Peak is the last slippery day. Count 3 days (P+1, P+2, P+3); from the 4th day, available until the next menstruation.' },
+      peak: { title: 'Peak Rule', text: 'The Peak is the last slippery day. Count 3 days (P+1, P+2, P+3); from the 4th day, available until the next menstruation. Only bleeding after the Peak is a menstruation and starts a new cycle.' },
     },
   },
   bipSettings: {

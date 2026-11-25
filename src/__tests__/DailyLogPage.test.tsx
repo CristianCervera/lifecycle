@@ -42,6 +42,7 @@ describe('<DailyLogPage />', () => {
       sensationText: 'muy resbaladiza',
       mucusText: 'transparente y elástico',
       symbol: null,
+      startsCycle: false,
     });
     expect(await screen.findByText('Observation saved')).toBeInTheDocument();
   });
@@ -133,5 +134,28 @@ describe('<DailyLogPage />', () => {
     expect(screen.getByRole('radio', { name: /Moderate/ })).toHaveAttribute('aria-checked', 'true');
     await userEvent.click(toggle);
     expect(screen.queryByRole('radio', { name: /Moderate/ })).not.toBeInTheDocument();
+  });
+
+  it('bleeding without a previous Peak is not a period unless marked as one', async () => {
+    const { buildCycles } = await import('../lib/billings-engine');
+    const { toObservations } = await import('./fixtures/billings-scenarios');
+    const { observations } = toObservations('R R D M D D D'); // Jan 1-7, no Peak
+    const chart = { cycles: buildCycles(observations as never, '2026-01-08').reverse(), stats: {}, bip: { sensation: 'DRY', mucus: 'NONE' } };
+    const { calls } = mockApi({
+      ...sessionFor(testUser()),
+      'GET /observations': () => ({ body: { observations: [] } }),
+      'GET /cycles': () => ({ body: chart }),
+      'PUT /observations/2026-01-08': (body: unknown) => ({ body: { observation: { id: 'o', date: '2026-01-08', ...(body as object) } } }),
+    });
+    renderRoute(<DailyLogPage />, { path: '/log/:date', route: '/log/2026-01-08' });
+    await userEvent.click(await screen.findByRole('switch', { name: /I have my period or bleeding/ }));
+    expect(await screen.findByTestId('rule-title')).toHaveTextContent('Rule 3 · Bleeding without a Peak');
+
+    const startsCycle = screen.getByRole('switch', { name: /It is my period: start a new cycle/ });
+    await userEvent.click(startsCycle);
+    expect(screen.getByTestId('rule-title')).toHaveTextContent('Rule 1 · Menstruation');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true));
+    expect(putBody(calls)).toMatchObject({ bleeding: 'MODERATE', startsCycle: true });
   });
 });
