@@ -170,6 +170,8 @@ const en = {
     deleted: 'Observation deleted',
     deleteConfirm: 'Delete the observation of this day?',
     deleteEntry: 'Delete entry',
+    pickDate: 'Choose a day',
+    unsavedConfirm: 'You have unsaved changes on this day. Leave without saving?',
     tip: 'Tip: record in the evening what you noticed during the whole day, keeping the most fertile sign.',
   },
   chart: {
@@ -293,6 +295,14 @@ const en = {
     selectDayHint: 'Tap a day of the chart to comment on it.',
     read: 'Read',
     unread: 'Not read yet',
+  },
+  calendar: {
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
+    prevYear: 'Previous year',
+    nextYear: 'Next year',
+    notRecorded: 'not recorded',
+    legend: 'Coloured dot = recorded day',
   },
   reminders: {
     title: 'Daily reminder',

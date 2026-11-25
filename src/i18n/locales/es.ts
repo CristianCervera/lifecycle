@@ -172,6 +172,8 @@ const es: Translation = {
     deleted: 'Observación eliminada',
     deleteConfirm: '¿Eliminar la observación de este día?',
     deleteEntry: 'Eliminar registro',
+    pickDate: 'Elegir un día',
+    unsavedConfirm: 'Tienes cambios sin guardar en este día. ¿Salir sin guardar?',
     tip: 'Consejo: registra por la noche lo que has notado durante todo el día, quedándote con el signo más fértil.',
   },
   chart: {
@@ -295,6 +297,14 @@ const es: Translation = {
     selectDayHint: 'Toca un día de la gráfica para comentarlo.',
     read: 'Leído',
     unread: 'Sin leer',
+  },
+  calendar: {
+    prevMonth: 'Mes anterior',
+    nextMonth: 'Mes siguiente',
+    prevYear: 'Año anterior',
+    nextYear: 'Año siguiente',
+    notRecorded: 'sin registrar',
+    legend: 'Punto de color = día registrado',
   },
   reminders: {
     title: 'Recordatorio diario',

@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import { ChevronLeft, ChevronRight, Crown, Droplet, Heart, Lightbulb, Trash2 } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Crown, Droplet, Heart, Lightbulb, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { MonthCalendar, type DayMark } from '../../components/chart/MonthCalendar';
 import { Stamp } from '../../components/chart/Stamp';
+import { Dialog } from '../../components/ui/Dialog';
 import { Button } from '../../components/ui/Button';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { ChoiceGroup, Toggle } from '../../components/ui/Choice';
 import { TextArea } from '../../components/ui/Field';
 import { SectionLoader } from '../../components/ui/Spinner';
 import { useToast } from '../../components/ui/Toast';
-import { useDeleteObservation, useObservation, useSaveObservation } from '../../hooks/queries';
+import { useCycles, useDeleteObservation, useObservation, useSaveObservation } from '../../hooks/queries';
 import { useErrorMessage } from '../../hooks/useErrorMessage';
 import { EMPTY_OBSERVATION, previewStamp } from '../../lib/billings';
 import { cn } from '../../lib/cn';
@@ -56,13 +58,35 @@ function DailyLogForm({ date }: { date: string }) {
   const save = useSaveObservation();
   const remove = useDeleteObservation();
   const [form, setForm] = useState<ObservationData>(EMPTY_OBSERVATION);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const cycles = useCycles();
+
+  // Recorded days, to paint the calendar with their stamps
+  const marks = useMemo(() => {
+    const map = new Map<string, DayMark>();
+    for (const c of cycles.data?.cycles ?? [])
+      for (const d of c.days) if (d.observation) map.set(d.date, { stamp: d.stamp, isPeak: d.isPeak, peakCount: d.peakCount });
+    return map;
+  }, [cycles.data]);
+
+  const saved = useMemo<ObservationData>(() => {
+    if (!existing.data) return EMPTY_OBSERVATION;
+    const { bleeding, sensation, mucus, peak, intercourse, notes } = existing.data;
+    return { bleeding, sensation, mucus, peak, intercourse, notes: notes ?? '' };
+  }, [existing.data]);
+  const dirty = JSON.stringify({ ...form, notes: form.notes ?? '' }) !== JSON.stringify({ ...saved, notes: saved.notes ?? '' });
+
+  /** Moves to another day, asking first if there are unsaved changes. */
+  const goTo = (target: string) => {
+    setCalendarOpen(false);
+    if (target === date) return;
+    if (dirty && !window.confirm(t('log.unsavedConfirm'))) return;
+    navigate(`/log/${target}`);
+  };
 
   useEffect(() => {
-    if (existing.data) {
-      const { bleeding, sensation, mucus, peak, intercourse, notes } = existing.data;
-      setForm({ bleeding, sensation, mucus, peak, intercourse, notes: notes ?? '' });
-    }
-  }, [existing.data]);
+    if (existing.data) setForm(saved);
+  }, [existing.data, saved]);
 
   const set = <K extends keyof ObservationData>(key: K, value: ObservationData[K]) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -72,7 +96,8 @@ function DailyLogForm({ date }: { date: string }) {
       {
         onSuccess: () => {
           toast(t('log.saveSuccess'));
-          navigate(date === today ? '/today' : '/chart');
+          // Today → back home. Past days → stay, so several days can be filled in a row.
+          if (date === today) navigate('/today');
         },
         onError: (err) => toast(errorMessage(err) ?? t('errors.generic'), 'error'),
       },
@@ -95,7 +120,7 @@ function DailyLogForm({ date }: { date: string }) {
     <div className="pb-16 lg:pb-0">
       <header className="mb-6 flex items-center justify-between gap-3">
         <button
-          onClick={() => navigate(`/log/${shiftIso(date, -1)}`)}
+          onClick={() => goTo(shiftIso(date, -1))}
           className="glass-clear grid size-11 place-items-center rounded-full active:scale-105"
           aria-label={t('log.previousDay')}
         >
@@ -104,12 +129,21 @@ function DailyLogForm({ date }: { date: string }) {
         <div className="text-center">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">{t('log.title')}</p>
           <h1 className="font-display text-2xl font-bold capitalize sm:text-3xl">
-            {label ?? formatDate(date, 'EEEE', i18n.language)}
-            <span className="ml-2 font-sans text-base font-semibold text-muted">{formatDate(date, 'd MMM yyyy', i18n.language)}</span>
+            <button
+              type="button"
+              onClick={() => setCalendarOpen(true)}
+              aria-haspopup="dialog"
+              aria-label={`${formatDate(date, 'PPPP', i18n.language)} · ${t('log.pickDate')}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 hover:bg-ink/5 active:scale-[1.03]"
+            >
+              {label ?? formatDate(date, 'EEEE', i18n.language)}
+              <span className="font-sans text-base font-semibold text-muted">{formatDate(date, 'd MMM yyyy', i18n.language)}</span>
+              <CalendarDays className="size-5 shrink-0 text-primary" aria-hidden="true" />
+            </button>
           </h1>
         </div>
         <button
-          onClick={() => navigate(`/log/${shiftIso(date, 1)}`)}
+          onClick={() => goTo(shiftIso(date, 1))}
           disabled={date >= today}
           className="glass-clear grid size-11 place-items-center rounded-full active:scale-105 disabled:opacity-30"
           aria-label={t('log.nextDay')}
@@ -213,6 +247,18 @@ function DailyLogForm({ date }: { date: string }) {
           </aside>
         </div>
       )}
+
+      <Dialog open={calendarOpen} onClose={() => setCalendarOpen(false)} title={t('log.pickDate')}>
+        <MonthCalendar value={date} max={today} marks={marks} onSelect={goTo} />
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <p className="flex items-center gap-2 text-xs text-muted">
+            <span className="size-2 rounded-full bg-stamp-green" aria-hidden="true" /> {t('calendar.legend')}
+          </p>
+          <Button variant="soft" size="sm" onClick={() => goTo(today)}>
+            {t('common.today')}
+          </Button>
+        </div>
+      </Dialog>
     </div>
   );
 }

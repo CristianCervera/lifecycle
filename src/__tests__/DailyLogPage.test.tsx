@@ -1,6 +1,6 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DailyLogPage } from '../pages/user/DailyLogPage';
 import { mockApi, renderRoute, sessionFor, testUser } from '../test/utils';
 
@@ -47,5 +47,32 @@ describe('<DailyLogPage />', () => {
     expect(await screen.findByDisplayValue('cramps')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /Heavy/ })).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByRole('button', { name: 'Delete entry' })).toBeInTheDocument();
+  });
+
+  it('opens the calendar from the date and jumps to another day', async () => {
+    mockApi({
+      ...sessionFor(testUser()),
+      'GET /observations': () => ({ body: { observations: [] } }),
+      'GET /cycles': () => ({ body: { cycles: [], stats: {} } }),
+    });
+    renderRoute(<DailyLogPage />, { path: '/log/:date', route: '/log/2026-03-10' });
+    await userEvent.click(await screen.findByRole('button', { name: /Tuesday, March 10th, 2026 · Choose a day/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Choose a day' });
+    await userEvent.click(within(dialog).getByRole('button', { name: /March 3rd, 2026/ }));
+    expect(await screen.findByRole('button', { name: /Tuesday, March 3rd, 2026 · Choose a day/ })).toBeInTheDocument();
+  });
+
+  it('asks before leaving a day with unsaved changes', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    mockApi({
+      ...sessionFor(testUser()),
+      'GET /observations': () => ({ body: { observations: [] } }),
+      'GET /cycles': () => ({ body: { cycles: [], stats: {} } }),
+    });
+    renderRoute(<DailyLogPage />, { path: '/log/:date', route: '/log/2026-03-10' });
+    await userEvent.click(await screen.findByRole('radio', { name: /Slippery/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Previous day' }));
+    expect(confirm).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /March 10th, 2026 · Choose a day/ })).toBeInTheDocument();
   });
 });
