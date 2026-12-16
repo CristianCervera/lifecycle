@@ -8,6 +8,7 @@ import { FullScreenLoader } from './components/ui/Spinner';
 import { AcceptInvitePage } from './pages/auth/AcceptInvitePage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
 import { LoginPage } from './pages/auth/LoginPage';
+import { RegisterPage } from './pages/auth/RegisterPage';
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminUserPage } from './pages/admin/AdminUserPage';
@@ -37,6 +38,7 @@ export function App() {
         <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
         <Route element={<GuestOnly />}>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         </Route>
       </Route>

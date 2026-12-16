@@ -15,7 +15,7 @@ import { daysBetween, todayIso } from '../../lib/dates';
 import type { ManageableRole, ManagedUser, UserStatus } from '../../lib/types';
 import { UserFormDialog } from './UserFormDialog';
 
-type Filter = 'all' | UserStatus;
+type Filter = 'all' | UserStatus | 'NO_INSTRUCTOR';
 type RoleFilter = 'all' | ManageableRole;
 
 const statusTone = { ACTIVE: 'success', PENDING: 'primary', DISABLED: 'neutral' } as const;
@@ -107,7 +107,7 @@ export function AdminDashboardPage() {
     const q = query.trim().toLowerCase();
     return (users.data ?? []).filter(
       (u) =>
-        (filter === 'all' || u.status === filter) &&
+        (filter === 'all' || u.status === filter || (filter === 'NO_INSTRUCTOR' && u.role === 'USER' && !u.instructor)) &&
         (roleFilter === 'all' || u.role === roleFilter) &&
         (!q || `${u.firstName} ${u.lastName} ${u.email}`.toLowerCase().includes(q)),
     );
@@ -179,7 +179,7 @@ export function AdminDashboardPage() {
           </label>
         )}
         <div className="scrollbar-none flex gap-1.5 overflow-x-auto">
-          {(['all', 'ACTIVE', 'PENDING', 'DISABLED'] as const).map((f) => (
+          {(['all', 'ACTIVE', 'PENDING', 'DISABLED', ...(isSuper ? (['NO_INSTRUCTOR'] as const) : [])] as const).map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}

@@ -1,0 +1,42 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { RegisterPage } from '../pages/auth/RegisterPage';
+import { mockApi, renderRoute, sessionFor, testUser } from '../test/utils';
+
+const fill = async (overrides: Partial<Record<'first' | 'email' | 'password' | 'confirm', string>> = {}) => {
+  await userEvent.type(await screen.findByLabelText('First name'), overrides.first ?? 'Nuria');
+  await userEvent.type(screen.getByLabelText('Email'), overrides.email ?? 'nuria@test.dev');
+  await userEvent.type(screen.getByLabelText('Password'), overrides.password ?? 'Secreta123');
+  await userEvent.type(screen.getByLabelText('Repeat password'), overrides.confirm ?? 'Secreta123');
+};
+
+describe('<RegisterPage />', () => {
+  it('creates the account and enters the app', async () => {
+    const { calls } = mockApi({
+      ...sessionFor(null),
+      'POST /auth/register': () => ({ status: 201, body: { accessToken: 't', user: testUser({ adminId: null }) } }),
+    });
+    renderRoute(<RegisterPage />, { path: '/register', route: '/register' });
+    await fill();
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText('We need your consent to create the account.')).toBeInTheDocument();
+    expect(calls.some((c) => c.path === '/auth/register')).toBe(false);
+
+    await userEvent.click(screen.getByRole('checkbox'));
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.path === '/auth/register')?.body).toMatchObject({ email: 'nuria@test.dev', password: 'Secreta123', firstName: 'Nuria' }),
+    );
+    expect(await screen.findByTestId('redirected')).toBeInTheDocument();
+  });
+
+  it('explains when the email already has an invitation', async () => {
+    mockApi({ ...sessionFor(null), 'POST /auth/register': () => ({ status: 409, body: { error: { code: 'EMAIL_INVITED' } } }) });
+    renderRoute(<RegisterPage />, { path: '/register', route: '/register' });
+    await fill();
+    await userEvent.click(screen.getByRole('checkbox'));
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('use the link your instructor emailed you');
+  });
+});
