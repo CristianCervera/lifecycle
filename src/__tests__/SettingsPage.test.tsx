@@ -12,7 +12,7 @@ describe('<SettingsPage />', () => {
     });
     renderRoute(<SettingsPage />);
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument();
-    expect(await screen.findByText('Couple')).toBeInTheDocument();
+    expect(await screen.findByText('Linked accounts')).toBeInTheDocument();
     expect(screen.queryByText('Basic Infertile Pattern (BIP)')).not.toBeInTheDocument();
   });
 });

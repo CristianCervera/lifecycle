@@ -4,7 +4,6 @@ import { todayIso } from '../lib/dates';
 import type {
   AdminStats,
   CoupleState,
-  Relationship,
   Instructor,
   ManageableRole,
   PersonRef,
@@ -138,7 +137,7 @@ export function useCoupleActions() {
   const refreshAll = () => qc.invalidateQueries();
   return {
     request: useMutation({
-      mutationFn: (data: { email: string; relationship: Relationship; chartOwner: 'ME' | 'PARTNER' }) => api.post('/couple/requests', data),
+      mutationFn: (data: { email: string }) => api.post('/couple/requests', data),
       onSuccess: () => qc.invalidateQueries({ queryKey: ['couple'] }),
     }),
     accept: useMutation({ mutationFn: (id: string) => api.post(`/couple/requests/${id}/accept`), onSuccess: refreshAll }),
@@ -172,7 +171,7 @@ export const useAdminUser = (id: string) =>
       api.get<{
         user: User;
         instructor: PersonRef | null;
-        partner: (PersonRef & { email: string; relationship: Relationship; sharesTheirChart: boolean }) | null;
+        linkedAccount: (PersonRef & { email: string; sharesTheirChart: boolean }) | null;
       }>(`/admin/users/${id}`),
   });
 
