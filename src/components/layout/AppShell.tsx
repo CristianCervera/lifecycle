@@ -7,6 +7,7 @@ import { cn } from '../../lib/cn';
 import { useScrollCompact } from '../../hooks/useScrollCompact';
 import { useAdminChatUnread, useChatUnread } from '../../hooks/queries';
 import { NotificationPrompt } from '../NotificationPrompt';
+import { InstallBanner } from '../pwa/InstallBanner';
 import { todayIso } from '../../lib/dates';
 import { isStaff } from '../../lib/types';
 import { Avatar } from '../ui/Card';
@@ -135,6 +136,7 @@ export function AppShell() {
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-32 pt-4 sm:px-8 lg:pb-12 lg:pt-10">
           {/* Enter-only transition: the new route renders and starts fetching at once */}
           <motion.div key={location.pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.14 }}>
+            {!editing && <InstallBanner />}
             <Outlet />
           </motion.div>
         </main>

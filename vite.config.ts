@@ -9,27 +9,49 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // A new version waits until the user taps «Update» (no reload in the middle of a form)
+      registerType: 'prompt',
+      // Registered from src/lib/registerPwa.ts
+      injectRegister: false,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'badge-96.png', 'push-sw.js'],
       manifest: {
-        name: 'Lifecycle · Billings Method',
+        id: '/',
+        name: 'Lifecycle · Método Billings',
         short_name: 'Lifecycle',
-        description: 'Chart your cycle with the Billings Ovulation Method',
+        description: 'Registra tu ciclo con el Método de la Ovulación Billings y compártelo con tu instructor.',
+        lang: 'es',
+        dir: 'ltr',
         theme_color: '#1e536e',
         background_color: '#f4f7f8',
         display: 'standalone',
+        display_override: ['standalone', 'minimal-ui'],
         orientation: 'any',
         start_url: '/',
+        scope: '/',
+        categories: ['health', 'medical', 'lifestyle'],
         icons: [
-          { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+        shortcuts: [
+          { name: 'Registrar hoy', short_name: 'Registrar', url: '/log', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Mi gráfica', short_name: 'Gráfica', url: '/chart', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Mensajes', url: '/messages', icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+        ],
+        screenshots: [
+          { src: 'screenshots/today-mobile.webp', sizes: '780x1688', type: 'image/webp', form_factor: 'narrow', label: 'Hoy: sello del día y próxima cita' },
+          { src: 'screenshots/chart-mobile.webp', sizes: '780x1688', type: 'image/webp', form_factor: 'narrow', label: 'Gráfica del ciclo' },
+          { src: 'screenshots/chart-desktop.webp', sizes: '2560x1600', type: 'image/webp', form_factor: 'wide', label: 'Gráfica del ciclo en el ordenador' },
         ],
       },
       workbox: {
         // Push / notification-click handlers live in public/push-sw.js
         importScripts: ['push-sw.js'],
         navigateFallbackDenylist: [/^\/api/],
+        cleanupOutdatedCaches: true,
+        // Screenshots are only for the install dialog
+        globIgnores: ['screenshots/**'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com',

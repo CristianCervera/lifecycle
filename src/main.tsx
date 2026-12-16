@@ -5,6 +5,9 @@ import { App } from './App';
 import './i18n';
 import './index.css';
 import { Providers } from './providers';
+import { registerPwa } from './lib/registerPwa';
+
+registerPwa();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -22,6 +22,7 @@ import { DailyLogPage } from './pages/user/DailyLogPage';
 import { LearnPage } from './pages/user/LearnPage';
 import { MessagesPage } from './pages/user/MessagesPage';
 import { TodayPage } from './pages/user/TodayPage';
+import { todayIso } from './lib/dates';
 
 function Home() {
   const { user, status } = useAuth();
@@ -54,6 +55,8 @@ export function App() {
             <Route element={<RequireConsent />}>
               <Route path="/today" element={<TodayPage />} />
               <Route path="/chart" element={<ChartPage />} />
+              {/* «Log today» shortcut of the installed app */}
+              <Route path="/log" element={<Navigate to={`/log/${todayIso()}`} replace />} />
               <Route path="/log/:date" element={<DailyLogPage />} />
               <Route path="/messages" element={<MessagesPage />} />
             </Route>

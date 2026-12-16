@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { MotionConfig } from 'motion/react';
 import { AuthProvider } from './auth/AuthProvider';
 import { SlowServerNotice } from './components/SlowServerNotice';
+import { PwaNotices } from './components/pwa/PwaNotices';
 import { ToastProvider } from './components/ui/Toast';
 import { useGlassPointer } from './hooks/useGlassPointer';
 import { useTheme } from './hooks/useTheme';
@@ -36,6 +37,7 @@ export function Providers({ children, client }: { children: ReactNode; client?: 
         <AuthProvider>
           <ThemeSync />
           <SlowServerNotice />
+          <PwaNotices />
           {children}
         </AuthProvider>
       </ToastProvider>

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { LogOut, Monitor, Moon, Smartphone, Sun } from 'lucide-react';
+import { LogOut, Monitor, Moon, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthProvider';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
@@ -17,6 +17,7 @@ import { useChangePassword, useUpdateProfile } from '../hooks/queries';
 import { useErrorMessage } from '../hooks/useErrorMessage';
 import { useTheme, type ThemePreference } from '../hooks/useTheme';
 import { isStrongPassword } from './auth/validation';
+import { InstallAppCard } from '../components/pwa/InstallAppCard';
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -131,9 +132,7 @@ export function SettingsPage() {
 
         <Card className="flex flex-col gap-4">
           <SectionTitle>{t('settings.about')}</SectionTitle>
-          <p className="flex gap-3 text-sm text-muted">
-            <Smartphone className="size-5 shrink-0 text-primary" /> {t('settings.install')}
-          </p>
+          <InstallAppCard />
           <p className="text-xs leading-relaxed text-muted">{t('common.disclaimer')}</p>
           <Button variant="secondary" onClick={() => void logout()} className="self-start">
             <LogOut className="size-4" /> {t('common.logout')}
