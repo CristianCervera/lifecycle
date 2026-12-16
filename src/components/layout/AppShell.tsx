@@ -1,10 +1,11 @@
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { motion } from 'motion/react';
-import { BookOpen, CalendarDays, ChevronLeft, LayoutDashboard, LogOut, Plus, Settings, Sun } from 'lucide-react';
+import { BookOpen, CalendarDays, ChevronLeft, LayoutDashboard, LogOut, MessageCircle, Plus, Settings, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthProvider';
 import { cn } from '../../lib/cn';
 import { useScrollCompact } from '../../hooks/useScrollCompact';
+import { useAdminChatUnread, useChatUnread } from '../../hooks/queries';
 import { NotificationPrompt } from '../NotificationPrompt';
 import { todayIso } from '../../lib/dates';
 import { isStaff } from '../../lib/types';
@@ -16,14 +17,19 @@ interface NavItem {
   label: string;
   icon: typeof Sun;
   primary?: boolean;
+  /** Unread counter shown on the item. */
+  badge?: number;
 }
 
 export function useNavItems(): NavItem[] {
   const { t } = useTranslation();
   const { user } = useAuth();
-  if (isStaff(user?.role)) {
+  const staff = isStaff(user?.role);
+  const userUnread = useChatUnread(!staff && !!user);
+  const staffUnread = useAdminChatUnread(staff);
+  if (staff) {
     return [
-      { to: '/admin', label: t('nav.dashboard'), icon: LayoutDashboard },
+      { to: '/admin', label: t('nav.dashboard'), icon: LayoutDashboard, badge: staffUnread.data },
       { to: '/learn', label: t('nav.learn'), icon: BookOpen },
       { to: '/settings', label: t('nav.settings'), icon: Settings },
     ];
@@ -31,10 +37,20 @@ export function useNavItems(): NavItem[] {
   return [
     { to: '/today', label: t('nav.today'), icon: Sun },
     { to: '/chart', label: t('nav.chart'), icon: CalendarDays },
+    { to: '/messages', label: t('nav.messages'), icon: MessageCircle, badge: userUnread.data },
     { to: `/log/${todayIso()}`, label: t('nav.log'), icon: Plus, primary: true },
     { to: '/learn', label: t('nav.learn'), icon: BookOpen },
     { to: '/settings', label: t('nav.settings'), icon: Settings },
   ];
+}
+
+function UnreadBadge({ count, className }: { count: number; className?: string }) {
+  const { t } = useTranslation();
+  return (
+    <span className={cn('relative grid min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold leading-5 text-white', className)} aria-label={t('chat.unread', { count })}>
+      {count > 9 ? '9+' : count}
+    </span>
+  );
 }
 
 export function AppShell() {
@@ -66,7 +82,8 @@ export function AppShell() {
                 >
                   {active && <motion.span layoutId="sidebar-lens" className="glass-tint absolute inset-0 -z-0 rounded-full" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
                   <item.icon className="relative size-5" />
-                  <span className="relative">{item.label}</span>
+                  <span className="relative flex-1">{item.label}</span>
+                  {!!item.badge && <UnreadBadge count={item.badge} />}
                 </NavLink>
               );
             })}
@@ -131,12 +148,15 @@ export function AppShell() {
                   <motion.li layout key={item.to} className={cn(compact && !active && 'hidden')}>
                     <NavLink
                       to={item.to}
-                      aria-label={item.label}
+                      aria-label={item.badge ? `${item.label} · ${t('chat.unread', { count: item.badge })}` : item.label}
                       aria-current={active ? 'page' : undefined}
                       className={cn('relative flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-full px-3 text-[11px] font-semibold', active ? 'text-primary' : 'text-ink/70')}
                     >
                       {active && <motion.span layoutId="tab-lens" className="glass-lens absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 460, damping: 34 }} />}
-                      <item.icon className="relative size-5.5" />
+                      <span className="relative">
+                        <item.icon className="size-5.5" />
+                        {!!item.badge && <UnreadBadge count={item.badge} className="absolute -right-2.5 -top-1.5" />}
+                      </span>
                       {!compact && <span className="relative">{item.label}</span>}
                     </NavLink>
                   </motion.li>

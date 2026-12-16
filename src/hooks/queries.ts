@@ -9,7 +9,7 @@ import type {
   ManageableRole,
   PersonRef,
   CyclesResponse,
-  FeedbackItem,
+  ChatMessage,
   Locale,
   ManagedUser,
   Observation,
@@ -25,7 +25,7 @@ export interface InvitationResult {
 export const keys = {
   cycles: ['cycles'] as const,
   observations: ['observations'] as const,
-  feedback: ['feedback'] as const,
+  chat: ['chat'] as const,
   adminUsers: ['admin', 'users'] as const,
   adminStats: ['admin', 'stats'] as const,
   adminUser: (id: string) => ['admin', 'user', id] as const,
@@ -62,8 +62,8 @@ export function prefetchAdminUser(qc: QueryClient, id: string) {
   void qc.prefetchQuery({ queryKey: keys.adminUser(id), queryFn: () => api.get(`/admin/users/${id}`) });
   void qc.prefetchQuery({ queryKey: [...keys.adminUser(id), 'cycles'], queryFn: () => api.get(`/admin/users/${id}/cycles?today=${todayIso()}`) });
   void qc.prefetchQuery({
-    queryKey: [...keys.adminUser(id), 'feedback'],
-    queryFn: async () => (await api.get<{ feedback: FeedbackItem[] }>(`/admin/users/${id}/feedback`)).feedback,
+    queryKey: [...keys.adminUser(id), 'chat'],
+    queryFn: async () => (await api.get<{ messages: ChatMessage[] }>(`/admin/users/${id}/chat`)).messages,
   });
 }
 
@@ -90,15 +90,32 @@ export function useDeleteObservation() {
   });
 }
 
-export const useFeedback = () =>
-  useQuery({ queryKey: keys.feedback, queryFn: async () => (await api.get<{ feedback: FeedbackItem[] }>('/feedback')).feedback });
-
-export function useMarkFeedbackRead() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => api.post(`/feedback/${id}/read`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.feedback }),
+// ---------- Chat (user ↔ instructor) ----------
+/** The user's conversation with their instructor (refreshed every few seconds while open). */
+export const useChat = (live = false) =>
+  useQuery({
+    queryKey: keys.chat,
+    queryFn: () => api.get<{ instructor: PersonRef | null; messages: ChatMessage[] }>('/chat'),
+    refetchInterval: live ? 5000 : false,
   });
+
+export const useChatUnread = (enabled = true) =>
+  useQuery({
+    queryKey: [...keys.chat, 'unread'],
+    queryFn: async () => (await api.get<{ total: number }>('/chat/unread')).total,
+    refetchInterval: 30_000,
+    enabled,
+  });
+
+export function useChatActions() {
+  const qc = useQueryClient();
+  return {
+    send: useMutation({
+      mutationFn: (data: { body: string; date?: string | null }) => api.post('/chat', data),
+      onSuccess: () => qc.invalidateQueries({ queryKey: keys.chat }),
+    }),
+    read: useMutation({ mutationFn: () => api.post('/chat/read'), onSuccess: () => qc.invalidateQueries({ queryKey: keys.chat }) }),
+  };
 }
 
 export const useUpdateProfile = () =>
@@ -174,10 +191,19 @@ export const useAdminUserCycles = (id: string) =>
     queryFn: () => api.get<CyclesResponse>(`/admin/users/${id}/cycles?today=${todayIso()}`),
   });
 
-export const useAdminUserFeedback = (id: string) =>
+export const useAdminUserChat = (id: string, live = false) =>
   useQuery({
-    queryKey: [...keys.adminUser(id), 'feedback'],
-    queryFn: async () => (await api.get<{ feedback: FeedbackItem[] }>(`/admin/users/${id}/feedback`)).feedback,
+    queryKey: [...keys.adminUser(id), 'chat'],
+    queryFn: async () => (await api.get<{ messages: ChatMessage[] }>(`/admin/users/${id}/chat`)).messages,
+    refetchInterval: live ? 5000 : false,
+  });
+
+export const useAdminChatUnread = (enabled = true) =>
+  useQuery({
+    queryKey: ['admin', 'chat', 'unread'],
+    queryFn: async () => (await api.get<{ total: number }>('/admin/chat/unread')).total,
+    refetchInterval: 30_000,
+    enabled,
   });
 
 export function useInviteUser() {
@@ -201,9 +227,16 @@ export function useAdminUserActions(id: string) {
       onSuccess: refresh,
     }),
     remove: useMutation({ mutationFn: () => api.delete(`/admin/users/${id}`), onSuccess: refresh }),
-    sendFeedback: useMutation({
-      mutationFn: (data: { body: string; date?: string | null }) => api.post(`/admin/users/${id}/feedback`, data),
-      onSuccess: () => qc.invalidateQueries({ queryKey: [...keys.adminUser(id), 'feedback'] }),
+    sendMessage: useMutation({
+      mutationFn: (data: { body: string; date?: string | null }) => api.post(`/admin/users/${id}/chat`, data),
+      onSuccess: () => qc.invalidateQueries({ queryKey: [...keys.adminUser(id), 'chat'] }),
+    }),
+    readChat: useMutation({
+      mutationFn: () => api.post(`/admin/users/${id}/chat/read`),
+      onSuccess: () => {
+        void qc.invalidateQueries({ queryKey: ['admin', 'chat', 'unread'] });
+        void qc.invalidateQueries({ queryKey: keys.adminUsers });
+      },
     }),
   };
 }

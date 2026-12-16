@@ -92,13 +92,16 @@ export interface CyclesResponse {
   bip: Bip;
 }
 
-export interface FeedbackItem {
+export interface ChatMessage {
   id: string;
-  date: string | null;
   body: string;
-  readAt: string | null;
+  /** Day of the chart the message refers to. */
+  date: string | null;
   createdAt: string;
-  author: { id: string; firstName: string; lastName: string } | null;
+  readAt: string | null;
+  /** Written by the person viewing the conversation. */
+  mine: boolean;
+  sender: { id: string; firstName: string; lastName: string; role: Role } | null;
 }
 
 export interface PersonRef {
@@ -117,6 +120,8 @@ export interface ManagedUser extends User {
   instructor: PersonRef | null;
   /** Number of users supervised (only for ADMIN rows). */
   assignedUsers: number | null;
+  /** Messages from this user the instructor has not read. */
+  unreadMessages: number;
   lastObservation: string | null;
   currentCycle: { startDate: string; day: number; peakDate: string | null; todayStamp: Stamp | null } | null;
 }

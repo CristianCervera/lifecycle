@@ -15,6 +15,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { ChartPage } from './pages/user/ChartPage';
 import { DailyLogPage } from './pages/user/DailyLogPage';
 import { LearnPage } from './pages/user/LearnPage';
+import { MessagesPage } from './pages/user/MessagesPage';
 import { TodayPage } from './pages/user/TodayPage';
 
 function Home() {
@@ -46,6 +47,7 @@ export function App() {
             <Route path="/today" element={<TodayPage />} />
             <Route path="/chart" element={<ChartPage />} />
             <Route path="/log/:date" element={<DailyLogPage />} />
+            <Route path="/messages" element={<MessagesPage />} />
           </Route>
           <Route element={<RequireAuth roles={['ADMIN', 'SUPERADMIN']} />}>
             <Route path="/admin" element={<AdminDashboardPage />} />

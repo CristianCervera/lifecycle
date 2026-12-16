@@ -1,18 +1,18 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ArrowLeft, Ban, CheckCircle2, ChevronRight, GraduationCap, Mail, Pencil, Send, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Ban, CheckCircle2, ChevronRight, GraduationCap, Mail, Pencil, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CycleCard } from '../../components/chart/CycleCard';
 import { StampLegend } from '../../components/chart/Stamp';
 import { StatsGrid } from '../../components/chart/StatsGrid';
 import { BipSettings } from '../../components/BipSettings';
-import { FeedbackList } from '../../components/FeedbackList';
+import { ChatThread } from '../../components/ChatThread';
 import { InvitationLink } from '../../components/InvitationLink';
 import { Button } from '../../components/ui/Button';
 import { Avatar, Badge, Card, SectionTitle } from '../../components/ui/Card';
 import { SectionLoader } from '../../components/ui/Spinner';
 import { useToast } from '../../components/ui/Toast';
-import { useAdminUser, useAdminUserActions, useAdminUserCycles, useAdminUserFeedback, useAdminUsers } from '../../hooks/queries';
+import { useAdminUser, useAdminUserActions, useAdminUserChat, useAdminUserCycles, useAdminUsers } from '../../hooks/queries';
 import { useErrorMessage } from '../../hooks/useErrorMessage';
 import { formatDate } from '../../lib/dates';
 import { useAuth } from '../../auth/AuthProvider';
@@ -144,33 +144,24 @@ function ChartSupervision({ user }: { user: User }) {
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const cycles = useAdminUserCycles(user.id);
-  const feedback = useAdminUserFeedback(user.id);
+  const chat = useAdminUserChat(user.id, true);
   const actions = useAdminUserActions(user.id);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [message, setMessage] = useState('');
   const onError = (err: unknown) => toast(errorMessage(err)!, 'error');
 
-  const commentedDates = useMemo(() => new Set((feedback.data ?? []).flatMap((f) => (f.date ? [f.date] : []))), [feedback.data]);
+  const commentedDates = useMemo(() => new Set((chat.data ?? []).flatMap((m) => (m.date ? [m.date] : []))), [chat.data]);
+  const unread = chat.data?.some((m) => !m.mine && !m.readAt);
+
+  // Opening the user page marks their messages as read
+  useEffect(() => {
+    if (unread && !actions.readChat.isPending) actions.readChat.mutate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unread]);
   const selectedDay = useMemo(
     () => cycles.data?.cycles.flatMap((c) => c.days).find((d) => d.date === selectedDate),
     [cycles.data, selectedDate],
   );
 
-  const sendFeedback = (e: FormEvent) => {
-    e.preventDefault();
-    if (!message.trim()) return;
-    actions.sendFeedback.mutate(
-      { body: message.trim(), date: selectedDate },
-      {
-        onSuccess: () => {
-          setMessage('');
-          setSelectedDate(null);
-          toast(t('admin.feedbackSent'));
-        },
-        onError,
-      },
-    );
-  };
 
   return (
       <div className="grid gap-6 xl:grid-cols-[1fr_380px] xl:items-start">
@@ -201,7 +192,7 @@ function ChartSupervision({ user }: { user: User }) {
         </section>
 
         <Card className="flex flex-col gap-4 xl:sticky xl:top-10">
-          <SectionTitle>{t('admin.feedback')}</SectionTitle>
+          <SectionTitle>{t('chat.withUser', { name: user.firstName })}</SectionTitle>
           {selectedDay?.observation && (
             <div className="rounded-2xl bg-ink/[0.04] p-3 text-xs dark:bg-white/[0.05]">
               <p className="mb-1 font-bold">{formatDate(selectedDay.date, 'PPPP', i18n.language)}</p>
@@ -222,39 +213,34 @@ function ChartSupervision({ user }: { user: User }) {
               {selectedDay.observation.notes && <p className="mt-1 italic text-muted">“{selectedDay.observation.notes}”</p>}
             </div>
           )}
-          <form onSubmit={sendFeedback} className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold">
-              {selectedDate ? (
-                <Badge tone="primary">
-                  {t('admin.feedbackAboutDay', { date: formatDate(selectedDate, 'd MMM', i18n.language) })}
-                  <button type="button" onClick={() => setSelectedDate(null)} aria-label={t('common.close')} className="-my-3 -mr-2 grid size-11 place-items-center">
-                    <X className="size-3" />
-                  </button>
-                </Badge>
-              ) : (
-                <Badge>{t('admin.feedbackGeneral')}</Badge>
-              )}
-            </div>
-            <label className="sr-only" htmlFor="feedback-body">
-              {t('admin.feedback')}
-            </label>
-            <textarea
-              id="feedback-body"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              maxLength={2000}
-              placeholder={t('admin.feedbackPlaceholder', { name: user.firstName })}
-              className="min-h-24 w-full rounded-2xl border border-[var(--glass-edge)] bg-[var(--glass-bg-strong)] px-4 py-3 text-base shadow-[inset_0_1px_2px_rgba(16,50,66,0.08)] focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 sm:text-sm"
-            />
-            <Button type="submit" size="sm" className="self-end" loading={actions.sendFeedback.isPending} disabled={!message.trim()}>
-              <Send className="size-4" /> {t('admin.send')}
-            </Button>
-          </form>
-          {feedback.data && feedback.data.length > 0 ? (
-            <FeedbackList items={feedback.data} showReadState />
-          ) : (
-            <p className="text-sm text-muted">{t('admin.noFeedback')}</p>
-          )}
+          <ChatThread
+            className="max-h-[28rem] min-h-48"
+            messages={chat.data}
+            empty={t('chat.emptyStaff', { name: user.firstName })}
+            placeholder={t('chat.placeholderStaff', { name: user.firstName })}
+            sending={actions.sendMessage.isPending}
+            onOpenDay={(date) => setSelectedDate(date)}
+            onSend={(body) =>
+              actions.sendMessage
+                .mutateAsync({ body, date: selectedDate })
+                .then(() => setSelectedDate(null))
+                .catch(onError)
+            }
+            composerTop={
+              <div className="flex items-center gap-2 text-xs font-semibold">
+                {selectedDate ? (
+                  <Badge tone="primary">
+                    {t('chat.aboutDay', { date: formatDate(selectedDate, 'd MMM', i18n.language) })}
+                    <button type="button" onClick={() => setSelectedDate(null)} aria-label={t('common.close')} className="-my-3 -mr-2 grid size-11 place-items-center">
+                      <X className="size-3" />
+                    </button>
+                  </Badge>
+                ) : (
+                  <span className="text-muted">{t('admin.selectDayHint')}</span>
+                )}
+              </div>
+            }
+          />
         </Card>
       </div>
   );

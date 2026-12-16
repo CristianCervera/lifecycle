@@ -1,17 +1,16 @@
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
-import { ArrowRight, Droplets, HeartHandshake, PenLine, Sparkles } from 'lucide-react';
+import { ArrowRight, Droplets, HeartHandshake, MessageCircle, PenLine, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthProvider';
 import { CycleRing } from '../../components/chart/CycleRing';
 import { Stamp } from '../../components/chart/Stamp';
 import { StatsGrid } from '../../components/chart/StatsGrid';
-import { FeedbackList } from '../../components/FeedbackList';
 import { Button } from '../../components/ui/Button';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { useRuleText } from '../../components/RulesPanel';
 import { SectionLoader } from '../../components/ui/Spinner';
-import { useCouple, useCycles, useFeedback, useMarkFeedbackRead } from '../../hooks/queries';
+import { useChat, useCouple, useCycles } from '../../hooks/queries';
 import { formatDate, todayIso } from '../../lib/dates';
 import type { CycleDay } from '../../lib/types';
 
@@ -49,12 +48,11 @@ export function TodayPage() {
   const { user } = useAuth();
   const today = todayIso();
   const cycles = useCycles();
-  const feedback = useFeedback();
-  const markRead = useMarkFeedbackRead();
+  const chat = useChat();
 
   const current = cycles.data?.cycles.find((c) => c.isCurrent);
   const todayDay = current?.days.find((d) => d.date === today);
-  const unread = feedback.data?.filter((f) => !f.readAt) ?? [];
+  const unread = chat.data?.messages.filter((m) => !m.mine && !m.readAt) ?? [];
   const ruleText = useRuleText();
   const couple = useCouple();
   const sharedWith = couple.data?.couple?.status === 'ACCEPTED' ? couple.data.couple.partner?.firstName : null;
@@ -186,9 +184,14 @@ export function TodayPage() {
       )}
 
       {unread.length > 0 && (
-        <Card>
-          <SectionTitle className="mb-3">{t('today.fromInstructor')}</SectionTitle>
-          <FeedbackList items={unread} onMarkRead={(id) => markRead.mutate(id)} />
+        <Card className="flex flex-col gap-3">
+          <SectionTitle>{t('chat.newFromInstructor', { count: unread.length })}</SectionTitle>
+          <p className="line-clamp-3 rounded-[1.25rem] bg-ink/[0.04] p-3 text-sm dark:bg-white/[0.05]">“{unread.at(-1)!.body}”</p>
+          <Link to="/messages" className="self-start">
+            <Button size="sm">
+              <MessageCircle className="size-4" /> {t('chat.open')}
+            </Button>
+          </Link>
         </Card>
       )}
 
