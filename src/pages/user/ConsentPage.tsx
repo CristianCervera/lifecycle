@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Download, ExternalLink, FileSignature, ShieldCheck, Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ConsentDetails } from '../../components/ConsentDetails';
+import { NextAppointmentCard } from '../../components/appointments/NextAppointmentCard';
 import { Button } from '../../components/ui/Button';
 import { Card, SectionTitle } from '../../components/ui/Card';
 import { SectionLoader } from '../../components/ui/Spinner';
@@ -82,6 +83,8 @@ export function ConsentPage() {
           </p>
         </div>
       </header>
+
+      <NextAppointmentCard />
 
       {state?.current && (
         <Card className="flex flex-col gap-4">

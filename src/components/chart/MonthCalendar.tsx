@@ -27,9 +27,13 @@ interface MonthCalendarProps {
   value: string;
   onSelect: (date: string) => void;
   /** Last selectable day (usually today). */
-  max: string;
+  max?: string;
+  /** First selectable day (e.g. today when scheduling). */
+  min?: string;
   /** Recorded days, coloured with their stamp. */
   marks?: Map<string, DayMark>;
+  /** Days with appointments (dot + label). */
+  busy?: Set<string>;
 }
 
 const stampDot: Record<StampType, string> = {
@@ -41,15 +45,17 @@ const stampDot: Record<StampType, string> = {
   NONE: '',
 };
 
-/** Month grid to jump to any past day. Arrow keys move the focus (←→ day, ↑↓ week). */
-export function MonthCalendar({ value, onSelect, max, marks }: MonthCalendarProps) {
+/** Month grid to pick a day. Arrow keys move the focus (←→ day, ↑↓ week). */
+export function MonthCalendar({ value, onSelect, max, min, marks, busy }: MonthCalendarProps) {
   const { t, i18n } = useTranslation();
   const locale = dateLocale(i18n.language);
   const [month, setMonth] = useState(() => startOfMonth(parseISO(value)));
   const [picking, setPicking] = useState(false);
   const [focusDate, setFocusDate] = useState(value);
   const gridRef = useRef<HTMLDivElement>(null);
-  const maxMonth = startOfMonth(parseISO(max));
+  const maxMonth = max ? startOfMonth(parseISO(max)) : null;
+  const minMonth = min ? startOfMonth(parseISO(min)) : null;
+  const today = toIso(new Date());
 
   const days = useMemo(() => {
     const weekStartsOn = (locale.options?.weekStartsOn ?? 1) as 0 | 1;
@@ -67,7 +73,8 @@ export function MonthCalendar({ value, onSelect, max, marks }: MonthCalendarProp
 
   const moveFocus = (delta: number) => {
     let next = shiftIso(focusDate, delta);
-    if (next > max) next = max;
+    if (max && next > max) next = max;
+    if (min && next < min) next = min;
     setFocusDate(next);
     const nextMonth = startOfMonth(parseISO(next));
     if (!isSameMonth(nextMonth, month)) setMonth(nextMonth);
@@ -82,7 +89,8 @@ export function MonthCalendar({ value, onSelect, max, marks }: MonthCalendarProp
   };
 
   const title = format(month, 'LLLL yyyy', { locale });
-  const canNext = month < maxMonth;
+  const canNext = !maxMonth || month < maxMonth;
+  const canPrev = !minMonth || month > minMonth;
 
   return (
     <div className="flex flex-col gap-3">
@@ -90,7 +98,8 @@ export function MonthCalendar({ value, onSelect, max, marks }: MonthCalendarProp
         <button
           type="button"
           onClick={() => setMonth((m) => addMonths(m, -1))}
-          className="glass-clear grid size-11 place-items-center rounded-full active:scale-105"
+          disabled={!canPrev}
+          className="glass-clear grid size-11 place-items-center rounded-full active:scale-105 disabled:opacity-30"
           aria-label={t('calendar.prevMonth')}
         >
           <ChevronLeft className="size-5" />
@@ -118,6 +127,7 @@ export function MonthCalendar({ value, onSelect, max, marks }: MonthCalendarProp
         <MonthYearPicker
           month={month}
           max={maxMonth}
+          min={minMonth}
           onPick={(m) => {
             setMonth(m);
             setPicking(false);
@@ -136,14 +146,16 @@ export function MonthCalendar({ value, onSelect, max, marks }: MonthCalendarProp
             {days.map((d) => {
               const iso = toIso(d);
               const inMonth = isSameMonth(d, month);
-              const future = iso > max;
+              const outOfRange = (!!max && iso > max) || (!!min && iso < min);
               const selected = iso === value;
-              const isToday = iso === max;
+              const isToday = iso === (max && max < today ? max : today);
               const mark = marks?.get(iso);
+              const hasBusy = busy?.has(iso);
               const label = [
                 formatDate(iso, 'PPPP', i18n.language),
-                mark ? t(`stamps.${mark.stamp}.label`) : t('calendar.notRecorded'),
+                marks ? (mark ? t(`stamps.${mark.stamp}.label`) : t('calendar.notRecorded')) : null,
                 mark?.isPeak ? t('stamps.peak') : null,
+                hasBusy ? t('appointments.busyDay') : null,
               ]
                 .filter(Boolean)
                 .join(' · ');
@@ -152,7 +164,7 @@ export function MonthCalendar({ value, onSelect, max, marks }: MonthCalendarProp
                   <button
                     type="button"
                     data-date={iso}
-                    disabled={future}
+                    disabled={outOfRange}
                     tabIndex={iso === focusDate ? 0 : -1}
                     onClick={() => onSelect(iso)}
                     onFocus={() => setFocusDate(iso)}
@@ -169,7 +181,7 @@ export function MonthCalendar({ value, onSelect, max, marks }: MonthCalendarProp
                     <span className="leading-none">{format(d, 'd')}</span>
                     <span
                       aria-hidden="true"
-                      className={cn('size-2 rounded-full', mark ? stampDot[mark.stamp] : 'bg-transparent', mark?.isPeak && 'ring-2 ring-accent ring-offset-1 ring-offset-transparent')}
+                      className={cn('size-2 rounded-full', mark ? stampDot[mark.stamp] : hasBusy ? 'bg-accent' : 'bg-transparent', mark?.isPeak && 'ring-2 ring-accent ring-offset-1 ring-offset-transparent')}
                     />
                   </button>
                 </div>
@@ -182,21 +194,27 @@ export function MonthCalendar({ value, onSelect, max, marks }: MonthCalendarProp
   );
 }
 
-function MonthYearPicker({ month, max, onPick }: { month: Date; max: Date; onPick: (m: Date) => void }) {
+function MonthYearPicker({ month, max, min, onPick }: { month: Date; max: Date | null; min: Date | null; onPick: (m: Date) => void }) {
   const { t, i18n } = useTranslation();
   const locale = dateLocale(i18n.language);
   const [year, setYear] = useState(month.getFullYear());
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-center gap-4">
-        <button type="button" onClick={() => setYear((y) => y - 1)} className="glass-clear grid size-11 place-items-center rounded-full" aria-label={t('calendar.prevYear')}>
+        <button
+          type="button"
+          onClick={() => setYear((y) => y - 1)}
+          disabled={!!min && year <= min.getFullYear()}
+          className="glass-clear grid size-11 place-items-center rounded-full disabled:opacity-30"
+          aria-label={t('calendar.prevYear')}
+        >
           <ChevronLeft className="size-5" />
         </button>
         <span className="min-w-16 text-center font-display text-lg font-bold">{year}</span>
         <button
           type="button"
           onClick={() => setYear((y) => y + 1)}
-          disabled={year >= max.getFullYear()}
+          disabled={!!max && year >= max.getFullYear()}
           className="glass-clear grid size-11 place-items-center rounded-full disabled:opacity-30"
           aria-label={t('calendar.nextYear')}
         >
@@ -208,7 +226,7 @@ function MonthYearPicker({ month, max, onPick }: { month: Date; max: Date; onPic
           <button
             key={m.toISOString()}
             type="button"
-            disabled={m > max}
+            disabled={(!!max && m > max) || (!!min && m < min)}
             onClick={() => onPick(m)}
             aria-pressed={isSameMonth(m, month)}
             className={cn('min-h-11 rounded-full text-sm font-semibold capitalize disabled:opacity-30', isSameMonth(m, month) ? 'glass-tint' : 'glass-clear')}

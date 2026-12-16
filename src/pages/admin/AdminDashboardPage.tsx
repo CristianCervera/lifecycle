@@ -13,6 +13,7 @@ import { prefetchAdminUser, useAdminStats, useAdminUsers } from '../../hooks/que
 import { cn } from '../../lib/cn';
 import { daysBetween, todayIso } from '../../lib/dates';
 import type { ManageableRole, ManagedUser, UserStatus } from '../../lib/types';
+import { ClaimUserDialog } from './ClaimUserDialog';
 import { UserFormDialog } from './UserFormDialog';
 
 type Filter = 'all' | UserStatus | 'NO_INSTRUCTOR';
@@ -99,6 +100,7 @@ export function AdminDashboardPage() {
   const stats = useAdminStats();
   const users = useAdminUsers();
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [claimOpen, setClaimOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('all');
@@ -128,9 +130,16 @@ export function AdminDashboardPage() {
         title={isSuper ? t('admin.titleAll') : t('admin.title')}
         subtitle={isSuper ? t('admin.subtitleAll') : t('admin.subtitle')}
         action={
-          <Button onClick={() => setInviteOpen(true)}>
-            <UserPlus className="size-4.5" /> {t('admin.invite')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {!isSuper && (
+              <Button variant="secondary" onClick={() => setClaimOpen(true)}>
+                <UserCheck className="size-4.5" /> {t('claim.cta')}
+              </Button>
+            )}
+            <Button onClick={() => setInviteOpen(true)}>
+              <UserPlus className="size-4.5" /> {t('admin.invite')}
+            </Button>
+          </div>
         }
       />
 
@@ -214,6 +223,7 @@ export function AdminDashboardPage() {
       )}
 
       <UserFormDialog open={inviteOpen} onClose={() => setInviteOpen(false)} />
+      {claimOpen && <ClaimUserDialog open onClose={() => setClaimOpen(false)} />}
     </div>
   );
 }

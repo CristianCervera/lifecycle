@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { motion } from 'motion/react';
-import { BookOpen, CalendarDays, ChevronLeft, LayoutDashboard, LogOut, MessageCircle, Plus, Settings, Sun } from 'lucide-react';
+import { BookOpen, CalendarClock, CalendarDays, ChevronLeft, LayoutDashboard, LogOut, MessageCircle, Plus, Settings, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthProvider';
 import { cn } from '../../lib/cn';
@@ -30,6 +30,7 @@ export function useNavItems(): NavItem[] {
   if (staff) {
     return [
       { to: '/admin', label: t('nav.dashboard'), icon: LayoutDashboard, badge: staffUnread.data },
+      { to: '/admin/agenda', label: t('nav.agenda'), icon: CalendarClock },
       { to: '/learn', label: t('nav.learn'), icon: BookOpen },
       { to: '/settings', label: t('nav.settings'), icon: Settings },
     ];
@@ -62,7 +63,7 @@ export function AppShell() {
   const navigate = useNavigate();
   // Editing views (daily log) hide the tab bar on mobile and show a back button, as in iOS.
   const editing = location.pathname.startsWith('/log/');
-  const isActive = (to: string) => location.pathname === to || (to.startsWith('/log') && location.pathname.startsWith('/log')) || (to === '/admin' && location.pathname.startsWith('/admin'));
+  const isActive = (to: string) => location.pathname === to || (to.startsWith('/log') && location.pathname.startsWith('/log')) || (to === '/admin' && location.pathname.startsWith('/admin/users'));
 
   return (
     <div className="min-h-dvh bg-aurora lg:grid lg:grid-cols-[296px_1fr]">

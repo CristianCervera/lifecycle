@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { motion } from 'motion/react';
 import { ArrowRight, Droplets, HeartHandshake, MessageCircle, PenLine, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { NextAppointmentCard } from '../../components/appointments/NextAppointmentCard';
 import { useAuth } from '../../auth/AuthProvider';
 import { CycleRing } from '../../components/chart/CycleRing';
 import { Stamp } from '../../components/chart/Stamp';
@@ -83,6 +84,8 @@ export function TodayPage() {
           </Link>
         </Card>
       )}
+
+      <NextAppointmentCard />
 
       {cycles.isLoading ? (
         <SectionLoader />

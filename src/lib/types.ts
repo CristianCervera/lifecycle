@@ -128,6 +128,28 @@ export interface ManagedUser extends User {
   currentCycle: { startDate: string; day: number; peakDate: string | null; todayStamp: Stamp | null } | null;
 }
 
+export interface Appointment {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+  durationMinutes: number;
+  timeZone: string;
+  location: string | null;
+  notes: string | null;
+  status: 'SCHEDULED' | 'CANCELLED';
+  /** Chart owner and, for linked accounts, both people. */
+  user: { id: string; members: PersonRef[] };
+  instructor: PersonRef | null;
+}
+
+export interface AppointmentInput {
+  startsAt: string;
+  durationMinutes: number;
+  timeZone: string;
+  location?: string | null;
+  notes?: string | null;
+}
+
 /** Private note of the instructor about a day of the chart. */
 export interface DayNote {
   date: string;

@@ -14,6 +14,7 @@ import { SectionLoader } from '../../components/ui/Spinner';
 import { useToast } from '../../components/ui/Toast';
 import { useAdminUser, useAdminUserActions, useAdminUserChat, useAdminUserConsent, useAdminUserCycles, useAdminUserNotes, useAdminUsers, useSaveDayNote } from '../../hooks/queries';
 import { ConsentDetails } from '../../components/ConsentDetails';
+import { UserAppointmentsCard } from '../../components/appointments/UserAppointmentsCard';
 import { useErrorMessage } from '../../hooks/useErrorMessage';
 import { formatDate } from '../../lib/dates';
 import { useAuth } from '../../auth/AuthProvider';
@@ -210,6 +211,7 @@ function ChartSupervision({ user }: { user: User }) {
       <div className="grid gap-6 xl:grid-cols-[1fr_380px] xl:items-start">
         <section className="flex min-w-0 flex-col gap-4">
           <ConsentCard userId={user.id} name={user.firstName} />
+          {user.status === 'ACTIVE' && <UserAppointmentsCard userId={user.id} userName={user.firstName} />}
           {allowed && <BipSettings endpoint={`/admin/users/${user.id}/charting`} invalidate={[['admin', 'user', user.id]]} />}
           {!allowed ? (
             consent.isLoading && <SectionLoader />

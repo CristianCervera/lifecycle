@@ -64,7 +64,7 @@ async function send<T>(path: string, init: RequestInit, auth: boolean): Promise<
   if (auth && accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
   const res = await fetch(`${BASE_URL}${path}`, { ...init, headers, credentials: 'include' });
   if (res.status === 204) return undefined as T;
-  if (res.ok && headers.get('Accept') === 'application/pdf') return (await res.blob()) as T;
+  if (res.ok && (headers.get('Accept') === 'application/pdf' || headers.get('Accept') === 'text/calendar')) return (await res.blob()) as T;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = (data as { error?: { code?: string; details?: Record<string, string[]> } }).error;
@@ -114,6 +114,8 @@ export const api = {
   delete: <T = void>(path: string, body?: unknown) => request<T>(path, { method: 'DELETE', body: body ? json(body) : undefined }),
   /** Downloads a PDF with the session (the files are private). */
   pdf: (path: string) => request<Blob>(path, { headers: { Accept: 'application/pdf' } }),
+  /** Downloads a calendar file (.ics) with the session. */
+  ics: (path: string) => request<Blob>(path, { headers: { Accept: 'text/calendar' } }),
   /** Uploads a PDF as the raw request body. */
   uploadPdf: <T>(path: string, file: Blob) => request<T>(path, { method: 'POST', body: file, headers: { 'Content-Type': 'application/pdf' } }),
 };

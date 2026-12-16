@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthProvider';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { ConsentSection } from '../components/ConsentSection';
+import { CalendarConnect } from '../components/appointments/CalendarConnect';
 import { CoupleSection } from '../components/CoupleSection';
 import { PrivacySection } from '../components/PrivacySection';
 import { ReminderSection } from '../components/ReminderSection';
@@ -124,6 +125,7 @@ export function SettingsPage() {
         {user?.role === 'USER' && <ConsentSection />}
         {user?.role === 'USER' && <CoupleSection />}
         {user?.role === 'USER' && <ReminderSection />}
+        <CalendarConnect />
 
         <PrivacySection />
 

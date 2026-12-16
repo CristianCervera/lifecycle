@@ -12,6 +12,7 @@ import { RegisterPage } from './pages/auth/RegisterPage';
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminUserPage } from './pages/admin/AdminUserPage';
+import { AgendaPage } from './pages/admin/AgendaPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ChartPage } from './pages/user/ChartPage';
@@ -59,6 +60,7 @@ export function App() {
           <Route element={<RequireAuth roles={['ADMIN', 'SUPERADMIN']} />}>
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/users/:id" element={<AdminUserPage />} />
+            <Route path="/admin/agenda" element={<AgendaPage />} />
           </Route>
         </Route>
       </Route>

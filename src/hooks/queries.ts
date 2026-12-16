@@ -9,6 +9,8 @@ import type {
   PersonRef,
   CyclesResponse,
   ChatMessage,
+  Appointment,
+  AppointmentInput,
   Consent,
   DayNote,
   ConsentState,
@@ -89,6 +91,65 @@ export function useDeleteObservation() {
       qc.setQueryData([...keys.observations, date], null);
       void qc.invalidateQueries({ queryKey: keys.cycles });
     },
+  });
+}
+
+// ---------- Appointments ----------
+
+export const useAppointments = (enabled = true) =>
+  useQuery({
+    queryKey: ['appointments'],
+    queryFn: async () => (await api.get<{ appointments: Appointment[] }>('/appointments')).appointments,
+    enabled,
+    refetchInterval: 5 * 60_000,
+  });
+
+export const useAdminAppointments = (enabled = true) =>
+  useQuery({
+    queryKey: ['admin', 'appointments'],
+    queryFn: async () => (await api.get<{ appointments: Appointment[] }>('/admin/appointments')).appointments,
+    enabled,
+  });
+
+export const useAdminUserAppointments = (id: string) =>
+  useQuery({
+    queryKey: [...keys.adminUser(id), 'appointments'],
+    queryFn: async () => (await api.get<{ appointments: Appointment[] }>(`/admin/users/${id}/appointments`)).appointments,
+  });
+
+export function useAppointmentActions() {
+  const qc = useQueryClient();
+  const refresh = () => qc.invalidateQueries({ queryKey: ['admin'] });
+  return {
+    create: useMutation({
+      mutationFn: ({ userId, data }: { userId: string; data: AppointmentInput }) =>
+        api.post<{ appointment: Appointment }>(`/admin/users/${userId}/appointments`, data),
+      onSuccess: refresh,
+    }),
+    update: useMutation({
+      mutationFn: ({ id, data }: { id: string; data: Partial<AppointmentInput> }) => api.patch<{ appointment: Appointment }>(`/admin/appointments/${id}`, data),
+      onSuccess: refresh,
+    }),
+    cancel: useMutation({ mutationFn: (id: string) => api.delete(`/admin/appointments/${id}`), onSuccess: refresh }),
+  };
+}
+
+export const useCalendarFeed = () =>
+  useQuery({ queryKey: ['calendar', 'feed'], queryFn: () => api.get<{ url: string }>('/calendar/feed'), staleTime: Infinity });
+
+export function useResetCalendarFeed() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<{ url: string }>('/calendar/feed/reset'),
+    onSuccess: (data) => qc.setQueryData(['calendar', 'feed'], data),
+  });
+}
+
+export function useClaimUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (email: string) => api.post<{ user: User }>('/admin/users/claim', { email }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
   });
 }
 
