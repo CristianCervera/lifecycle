@@ -8,6 +8,7 @@ import { useScrollCompact } from '../../hooks/useScrollCompact';
 import { useAdminChatUnread, useChatUnread } from '../../hooks/queries';
 import { NotificationPrompt } from '../NotificationPrompt';
 import { InstallBanner } from '../pwa/InstallBanner';
+import { AccountMenu } from './AccountMenu';
 import { todayIso } from '../../lib/dates';
 import { isStaff } from '../../lib/types';
 import { Avatar } from '../ui/Card';
@@ -123,11 +124,7 @@ export function AppShell() {
                 <Wordmark className="[&_svg]:size-8 [&_span]:text-lg" />
               </span>
             )}
-            {user && (
-              <NavLink to="/settings" aria-label={t('nav.settings')} className="glass-clear grid size-11 place-items-center rounded-full">
-                <Avatar name={`${user.firstName} ${user.lastName}`} className="size-9 rounded-full text-xs" />
-              </NavLink>
-            )}
+            {user && <AccountMenu />}
           </div>
         </header>
 

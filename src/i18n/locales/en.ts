@@ -659,6 +659,11 @@ const en = {
     update: 'Update',
     later: 'Later',
   },
+  accountMenu: {
+    open: 'Account menu for {{name}}',
+    label: 'Account',
+    profile: 'Profile',
+  },
   notFound: { title: 'Page not found', cta: 'Go home' },
 };
 

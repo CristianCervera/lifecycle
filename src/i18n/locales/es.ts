@@ -661,6 +661,11 @@ const es: Translation = {
     update: 'Actualizar',
     later: 'Luego',
   },
+  accountMenu: {
+    open: 'Menú de la cuenta de {{name}}',
+    label: 'Cuenta',
+    profile: 'Perfil',
+  },
   notFound: { title: 'Página no encontrada', cta: 'Ir al inicio' },
 };
 
