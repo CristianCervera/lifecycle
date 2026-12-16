@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ArrowLeft, Ban, CheckCircle2, ChevronRight, GraduationCap, Mail, Pencil, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Ban, CheckCircle2, ChevronRight, GraduationCap, Mail, Pencil, ShieldCheck, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CycleCard } from '../../components/chart/CycleCard';
 import { StampLegend } from '../../components/chart/Stamp';
@@ -12,7 +12,8 @@ import { Button } from '../../components/ui/Button';
 import { Avatar, Badge, Card, SectionTitle } from '../../components/ui/Card';
 import { SectionLoader } from '../../components/ui/Spinner';
 import { useToast } from '../../components/ui/Toast';
-import { useAdminUser, useAdminUserActions, useAdminUserChat, useAdminUserCycles, useAdminUsers } from '../../hooks/queries';
+import { useAdminUser, useAdminUserActions, useAdminUserChat, useAdminUserConsent, useAdminUserCycles, useAdminUsers } from '../../hooks/queries';
+import { ConsentDetails } from '../../components/ConsentDetails';
 import { useErrorMessage } from '../../hooks/useErrorMessage';
 import { formatDate } from '../../lib/dates';
 import { useAuth } from '../../auth/AuthProvider';
@@ -138,12 +139,47 @@ export function AdminUserPage() {
   );
 }
 
+/** Consent signed by the user for their instructor (with previous ones), or the pending notice. */
+function ConsentCard({ userId, name }: { userId: string; name: string }) {
+  const { t } = useTranslation();
+  const consent = useAdminUserConsent(userId);
+  if (!consent.data) return null;
+  const { required, current, history } = consent.data;
+  if (!required && !current && history.length === 0) return null;
+  const previous = history.filter((c) => c.id !== current?.id);
+  return (
+    <Card className="flex flex-col gap-4">
+      <SectionTitle className="flex items-center gap-2">
+        <ShieldCheck className="size-5 text-primary" aria-hidden="true" /> {t('consent.sectionTitle')}
+      </SectionTitle>
+      {required ? (
+        <p className="rounded-2xl bg-accent-soft p-3 text-sm text-accent">{t('consent.adminPending', { name })}</p>
+      ) : (
+        current && <ConsentDetails consent={current} pdfPath={`/admin/users/${userId}/consent/${current.id}/pdf`} />
+      )}
+      {previous.length > 0 && (
+        <details className="text-sm">
+          <summary className="cursor-pointer font-semibold text-muted">{t('consent.previous', { count: previous.length })}</summary>
+          <div className="mt-3 flex flex-col gap-4">
+            {previous.map((c) => (
+              <ConsentDetails key={c.id} consent={c} pdfPath={`/admin/users/${userId}/consent/${c.id}/pdf`} />
+            ))}
+          </div>
+        </details>
+      )}
+    </Card>
+  );
+}
+
 /** Chart + comments of a USER. */
 function ChartSupervision({ user }: { user: User }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const errorMessage = useErrorMessage();
-  const cycles = useAdminUserCycles(user.id);
+  const consent = useAdminUserConsent(user.id);
+  // Without the user's consent the chart stays hidden
+  const allowed = consent.data ? !consent.data.required : false;
+  const cycles = useAdminUserCycles(user.id, allowed);
   const chat = useAdminUserChat(user.id, true);
   const actions = useAdminUserActions(user.id);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -166,8 +202,11 @@ function ChartSupervision({ user }: { user: User }) {
   return (
       <div className="grid gap-6 xl:grid-cols-[1fr_380px] xl:items-start">
         <section className="flex min-w-0 flex-col gap-4">
-        <BipSettings endpoint={`/admin/users/${user.id}/charting`} invalidate={[['admin', 'user', user.id]]} />
-          {cycles.isLoading ? (
+          <ConsentCard userId={user.id} name={user.firstName} />
+          {allowed && <BipSettings endpoint={`/admin/users/${user.id}/charting`} invalidate={[['admin', 'user', user.id]]} />}
+          {!allowed ? (
+            consent.isLoading && <SectionLoader />
+          ) : cycles.isLoading ? (
             <SectionLoader />
           ) : cycles.data && cycles.data.cycles.length > 0 ? (
             <>

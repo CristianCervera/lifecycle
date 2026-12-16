@@ -123,7 +123,31 @@ export interface ManagedUser extends User {
   /** Messages from this user the instructor has not read. */
   unreadMessages: number;
   lastObservation: string | null;
+  /** Has not signed the consent for their instructor yet (chart hidden). */
+  consentPending: boolean;
   currentCycle: { startDate: string; day: number; peakDate: string | null; todayStamp: Stamp | null } | null;
+}
+
+export interface Consent {
+  id: string;
+  code: string;
+  status: 'PENDING' | 'SIGNED';
+  signerName: string | null;
+  signerSerial: string | null;
+  signerIssuer: string | null;
+  certValidFrom: string | null;
+  certValidTo: string | null;
+  signedAt: string | null;
+  uploadedAt: string | null;
+  originalIntact: boolean | null;
+  instructor: PersonRef | null;
+}
+
+export interface ConsentState {
+  /** The user has to sign the consent for their current instructor. */
+  required: boolean;
+  instructor: PersonRef | null;
+  current: Consent | null;
 }
 
 export interface AdminStats {

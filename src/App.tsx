@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { GuestOnly, RequireAuth } from './auth/guards';
+import { RequireConsent } from './auth/RequireConsent';
 import { homeFor, useAuth } from './auth/AuthProvider';
 import { AppShell } from './components/layout/AppShell';
 import { AuthLayout } from './components/layout/AuthLayout';
@@ -13,6 +14,7 @@ import { AdminUserPage } from './pages/admin/AdminUserPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ChartPage } from './pages/user/ChartPage';
+import { ConsentPage } from './pages/user/ConsentPage';
 import { DailyLogPage } from './pages/user/DailyLogPage';
 import { LearnPage } from './pages/user/LearnPage';
 import { MessagesPage } from './pages/user/MessagesPage';
@@ -44,10 +46,13 @@ export function App() {
           <Route path="/learn" element={<LearnPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route element={<RequireAuth roles={['USER']} />}>
-            <Route path="/today" element={<TodayPage />} />
-            <Route path="/chart" element={<ChartPage />} />
-            <Route path="/log/:date" element={<DailyLogPage />} />
-            <Route path="/messages" element={<MessagesPage />} />
+            <Route path="/consent" element={<ConsentPage />} />
+            <Route element={<RequireConsent />}>
+              <Route path="/today" element={<TodayPage />} />
+              <Route path="/chart" element={<ChartPage />} />
+              <Route path="/log/:date" element={<DailyLogPage />} />
+              <Route path="/messages" element={<MessagesPage />} />
+            </Route>
           </Route>
           <Route element={<RequireAuth roles={['ADMIN', 'SUPERADMIN']} />}>
             <Route path="/admin" element={<AdminDashboardPage />} />

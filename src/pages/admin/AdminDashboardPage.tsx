@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
-import { Activity, ChevronRight, Clock, GraduationCap, MessageCircle, Search, UserPlus, Users, UserCheck } from 'lucide-react';
+import { Activity, ChevronRight, Clock, GraduationCap, MessageCircle, Search, ShieldAlert, UserPlus, Users, UserCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthProvider';
 import { Stamp } from '../../components/chart/Stamp';
@@ -42,6 +42,11 @@ function UserRow({ user, index, showInstructor }: { user: ManagedUser; index: nu
               {user.firstName} {user.lastName}
             </p>
             <Badge tone={statusTone[user.status]}>{t(`admin.status.${user.status}`)}</Badge>
+            {user.consentPending && (
+              <Badge tone="neutral">
+                <ShieldAlert className="size-3.5" aria-hidden="true" /> {t('consent.badge')}
+              </Badge>
+            )}
             {user.unreadMessages > 0 && (
               <Badge tone="accent">
                 <MessageCircle className="size-3.5" aria-hidden="true" /> {t('chat.unread', { count: user.unreadMessages })}

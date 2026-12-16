@@ -9,6 +9,8 @@ import type {
   PersonRef,
   CyclesResponse,
   ChatMessage,
+  Consent,
+  ConsentState,
   Locale,
   ManagedUser,
   Observation,
@@ -88,6 +90,25 @@ export function useDeleteObservation() {
     },
   });
 }
+
+// ---------- Consent signed with a digital certificate ----------
+
+export const useConsent = (enabled = true) =>
+  useQuery({ queryKey: ['consent'], queryFn: () => api.get<ConsentState>('/consent'), enabled, staleTime: 60_000 });
+
+export function useUploadConsent() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (file: Blob) => api.uploadPdf<{ consent: Consent }>('/consent', file),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['consent'] }),
+  });
+}
+
+export const useAdminUserConsent = (id: string) =>
+  useQuery({
+    queryKey: [...keys.adminUser(id), 'consent'],
+    queryFn: () => api.get<ConsentState & { history: Consent[] }>(`/admin/users/${id}/consent`),
+  });
 
 // ---------- Chat (user ↔ instructor) ----------
 /** The user's conversation with their instructor (refreshed every few seconds while open). */
@@ -184,10 +205,11 @@ export interface UserFormData {
   adminId?: string | null;
 }
 
-export const useAdminUserCycles = (id: string) =>
+export const useAdminUserCycles = (id: string, enabled = true) =>
   useQuery({
     queryKey: [...keys.adminUser(id), 'cycles'],
     queryFn: () => api.get<CyclesResponse>(`/admin/users/${id}/cycles?today=${todayIso()}`),
+    enabled,
   });
 
 export const useAdminUserChat = (id: string, live = false) =>

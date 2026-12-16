@@ -18,7 +18,7 @@ export function mockApi(routes: Record<string, Handler>) {
     const url = new URL(String(input), 'http://localhost');
     const method = (init?.method ?? 'GET').toUpperCase();
     const path = url.pathname.replace(/^\/api/, '');
-    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    const body = typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body;
     calls.push({ method, path, body });
     const handler = routes[`${method} ${path}`];
     const res = handler?.(body, url) ?? { status: 404, body: { error: { code: 'NOT_FOUND' } } };
