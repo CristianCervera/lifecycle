@@ -356,7 +356,7 @@ const es: Translation = {
   },
   bipSettings: {
     title: 'Patrón Básico de Infertilidad (PBI)',
-    subtitle: 'Tu patrón habitual e invariable antes de la ovulación. Identifícalo con tu instructor.',
+    subtitle: 'Patrón habitual e invariable de este usuario antes de la ovulación. Las reglas lo usan para interpretar su gráfica.',
     dry: 'Seco',
     dryDesc: 'Sensación seca, no se ve nada',
     discharge: 'Flujo invariable',

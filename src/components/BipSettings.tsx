@@ -11,7 +11,7 @@ import { useToast } from './ui/Toast';
 const DRY: Bip = { sensation: 'DRY', mucus: 'NONE' };
 const DEFAULT_DISCHARGE: Bip = { sensation: 'MOIST', mucus: 'STICKY' };
 
-/** Basic Infertile Pattern editor. `endpoint` is /charting (own) or /admin/users/:id/charting (instructor). */
+/** Basic Infertile Pattern editor, used by the instructor in the user page (/admin/users/:id/charting). */
 export function BipSettings({ endpoint, invalidate }: { endpoint: string; invalidate: unknown[][] }) {
   const { t } = useTranslation();
   const toast = useToast();

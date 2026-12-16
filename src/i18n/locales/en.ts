@@ -354,7 +354,7 @@ const en = {
   },
   bipSettings: {
     title: 'Basic Infertile Pattern (BIP)',
-    subtitle: 'Your usual unchanging pattern before ovulation. Identify it with your instructor.',
+    subtitle: 'This user’s usual unchanging pattern before ovulation. The rules use it to read their chart.',
     dry: 'Dry',
     dryDesc: 'Dry sensation, nothing seen',
     discharge: 'Unchanging discharge',

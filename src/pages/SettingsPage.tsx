@@ -3,7 +3,6 @@ import { LogOut, Monitor, Moon, Smartphone, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthProvider';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
-import { BipSettings } from '../components/BipSettings';
 import { CoupleSection } from '../components/CoupleSection';
 import { PrivacySection } from '../components/PrivacySection';
 import { ReminderSection } from '../components/ReminderSection';
@@ -122,7 +121,6 @@ export function SettingsPage() {
         </Card>
 
         {user?.role === 'USER' && <CoupleSection />}
-        {user?.role === 'USER' && <BipSettings endpoint="/charting" invalidate={[['cycles']]} />}
         {user?.role === 'USER' && <ReminderSection />}
 
         <PrivacySection />
