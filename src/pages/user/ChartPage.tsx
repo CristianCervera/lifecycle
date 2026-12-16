@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router';
 import { CalendarHeart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CycleCard } from '../../components/chart/CycleCard';
+import { ExportChartButton } from '../../components/chart/ExportChartButton';
 import { StampLegend } from '../../components/chart/Stamp';
 import { StatsGrid } from '../../components/chart/StatsGrid';
 import { Card, PageHeader } from '../../components/ui/Card';
@@ -20,6 +21,11 @@ export function ChartPage() {
       <PageHeader
         title={t('chart.title')}
         subtitle={sharedWith ? `${t('chart.subtitle')} · ${t('couple.sharedWith', { name: sharedWith })}` : t('chart.subtitle')}
+        action={
+          cycles.data?.cycles.length ? (
+            <ExportChartButton path="/cycles/pdf" currentCycleStart={cycles.data.cycles.find((c) => c.isCurrent)?.startDate} />
+          ) : null
+        }
       />
       {cycles.isLoading ? (
         <SectionLoader />

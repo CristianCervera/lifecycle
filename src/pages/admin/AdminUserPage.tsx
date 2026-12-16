@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, Ban, CheckCircle2, ChevronRight, GraduationCap, Mail, Pencil, ShieldCheck, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CycleCard } from '../../components/chart/CycleCard';
+import { ExportChartButton } from '../../components/chart/ExportChartButton';
 import { StampLegend } from '../../components/chart/Stamp';
 import { StatsGrid } from '../../components/chart/StatsGrid';
 import { BipSettings } from '../../components/BipSettings';
@@ -231,7 +232,13 @@ function ChartSupervision({ user }: { user: User }) {
           ) : cycles.data && cycles.data.cycles.length > 0 ? (
             <>
               <StatsGrid stats={cycles.data.stats} />
-              <p className="text-sm text-muted">{t('notes.hint')}</p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-muted">{t('notes.hint')}</p>
+                <ExportChartButton
+                  path={`/admin/users/${user.id}/cycles/pdf`}
+                  currentCycleStart={cycles.data.cycles.find((c) => c.isCurrent)?.startDate}
+                />
+              </div>
               {cycles.data.cycles.map((c) => (
                 <CycleCard
                   key={c.startDate}
