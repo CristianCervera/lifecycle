@@ -39,7 +39,14 @@ export function ChartPage() {
           </details>
           <div className="flex flex-col gap-4">
             {cycles.data.cycles.map((c) => (
-              <CycleCard key={c.startDate} cycle={c} onSelectDay={(date) => navigate(`/log/${date}`)} />
+              <CycleCard
+                key={c.startDate}
+                cycle={c}
+                onSelectDay={(date) => navigate(`/log/${date}`)}
+                // The current cycle is shown large; past ones can be expanded
+                large={c.isCurrent}
+                expandable
+              />
             ))}
           </div>
         </>

@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../lib/dates';
 import type { Cycle } from '../../lib/types';
 import { Badge, Card } from '../ui/Card';
+import { CycleDetail } from './CycleDetail';
 import { CycleStrip } from './CycleStrip';
 
 interface CycleCardProps {
@@ -9,10 +11,16 @@ interface CycleCardProps {
   onSelectDay?: (date: string) => void;
   selectedDate?: string | null;
   highlightDates?: Set<string>;
+  /** Large chart (date, stamp, sensation and appearance per day) instead of the compact strip. */
+  large?: boolean;
+  /** Shows a «See details / Compact» switch. */
+  expandable?: boolean;
 }
 
-export function CycleCard({ cycle, onSelectDay, selectedDate, highlightDates }: CycleCardProps) {
+export function CycleCard({ cycle, onSelectDay, selectedDate, highlightDates, large, expandable }: CycleCardProps) {
   const { t, i18n } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+  const detailed = large || expanded;
   const range = `${formatDate(cycle.startDate, 'd MMM', i18n.language)} – ${formatDate(cycle.endDate, 'd MMM yyyy', i18n.language)}`;
   return (
     <Card className="p-4 sm:p-5">
@@ -22,7 +30,19 @@ export function CycleCard({ cycle, onSelectDay, selectedDate, highlightDates }: 
           {cycle.isCurrent && <Badge tone="accent">●</Badge>}
           {cycle.incompleteStart && <Badge>{t('chart.incomplete')}</Badge>}
         </div>
-        <span className="text-xs text-muted">{range}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-muted">{range}</span>
+          {expandable && !large && (
+            <button
+              type="button"
+              onClick={() => setExpanded((e) => !e)}
+              aria-expanded={expanded}
+              className="-my-2 inline-flex min-h-11 items-center rounded-full px-3 text-xs font-bold text-primary hover:bg-ink/5"
+            >
+              {expanded ? t('chart.compact') : t('chart.seeDetail')}
+            </button>
+          )}
+        </div>
       </div>
       <dl className="mb-1 flex flex-wrap gap-x-5 gap-y-1 text-sm">
         <div className="flex gap-1.5">
@@ -45,7 +65,13 @@ export function CycleCard({ cycle, onSelectDay, selectedDate, highlightDates }: 
           </div>
         )}
       </dl>
-      <CycleStrip cycle={cycle} onSelectDay={onSelectDay} selectedDate={selectedDate} highlightDates={highlightDates} />
+      {detailed ? (
+        <div className="mt-3">
+          <CycleDetail cycle={cycle} onSelectDay={onSelectDay} />
+        </div>
+      ) : (
+        <CycleStrip cycle={cycle} onSelectDay={onSelectDay} selectedDate={selectedDate} highlightDates={highlightDates} />
+      )}
     </Card>
   );
 }
