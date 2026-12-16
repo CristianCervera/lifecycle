@@ -11,7 +11,7 @@ const ROW = {
   head: 'h-14',
   stamp: 'h-24',
   text: 'h-[5.5rem]',
-  note: 'h-28',
+  note: 'h-36',
 };
 
 interface CycleDetailProps {

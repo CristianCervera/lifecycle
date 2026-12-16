@@ -117,6 +117,23 @@ export const useAdminUserAppointments = (id: string) =>
     queryFn: async () => (await api.get<{ appointments: Appointment[] }>(`/admin/users/${id}/appointments`)).appointments,
   });
 
+export const useAdminAppointment = (id: string) =>
+  useQuery({
+    queryKey: ['admin', 'appointment', id],
+    queryFn: async () => (await api.get<{ appointment: Appointment }>(`/admin/appointments/${id}`)).appointment,
+  });
+
+export function useSaveSessionNotes(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: string) => api.put<{ appointment: Appointment }>(`/admin/appointments/${id}/notes`, { body }),
+    onSuccess: ({ appointment }) => {
+      qc.setQueryData(['admin', 'appointment', id], appointment);
+      void qc.invalidateQueries({ queryKey: keys.adminUser(appointment.user.id) });
+    },
+  });
+}
+
 export function useAppointmentActions() {
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin'] });

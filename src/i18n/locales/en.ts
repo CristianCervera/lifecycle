@@ -605,6 +605,23 @@ const en = {
     submit: 'Add',
     done: '{{name}} is now in your tutoring',
   },
+  session: {
+    title: 'Session',
+    live: 'Live',
+    notes: 'Session notes',
+    placeholder: 'Write here while you talk: what they tell you, questions, agreements, next steps…',
+    privacy: 'They save automatically and only instructors see them. They show on the user’s chart, on the day of the appointment.',
+    savedAt: 'Saved at {{time}}',
+    unsaved: 'Not saved yet…',
+    error: 'Could not save. Check your connection.',
+    backToUser: '{{name}}’s page',
+    open: 'Session notes',
+    chip: 'Appt. {{time}}',
+    chipLabel: 'Notes of the {{time}} appointment',
+    past_one: 'Previous session',
+    past_other: '{{count}} previous sessions',
+    noNotes: 'No notes',
+  },
   notFound: { title: 'Page not found', cta: 'Go home' },
 };
 

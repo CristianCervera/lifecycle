@@ -13,6 +13,7 @@ import { ResetPasswordPage } from './pages/auth/ResetPasswordPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminUserPage } from './pages/admin/AdminUserPage';
 import { AgendaPage } from './pages/admin/AgendaPage';
+import { SessionPage } from './pages/admin/SessionPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ChartPage } from './pages/user/ChartPage';
@@ -61,6 +62,7 @@ export function App() {
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/users/:id" element={<AdminUserPage />} />
             <Route path="/admin/agenda" element={<AgendaPage />} />
+            <Route path="/admin/appointments/:id" element={<SessionPage />} />
           </Route>
         </Route>
       </Route>

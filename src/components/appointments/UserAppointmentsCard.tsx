@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { CalendarPlus, Link2, Pencil, X } from 'lucide-react';
+import { CalendarPlus, Link2, NotebookPen, Pencil, X } from 'lucide-react';
+import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAdminUserAppointments, useAppointmentActions } from '../../hooks/queries';
 import { useErrorMessage } from '../../hooks/useErrorMessage';
@@ -20,6 +21,7 @@ export function UserAppointmentsCard({ userId, userName }: { userId: string; use
   const { cancel } = useAppointmentActions();
   const [editing, setEditing] = useState<Appointment | null | undefined>(undefined);
   const upcoming = (list.data ?? []).filter((a) => new Date(a.endsAt) > new Date());
+  const past = (list.data ?? []).filter((a) => new Date(a.endsAt) <= new Date()).reverse().slice(0, 10);
 
   const onCancel = (a: Appointment) => {
     if (!window.confirm(t('appointments.cancelConfirm'))) return;
@@ -53,16 +55,35 @@ export function UserAppointmentsCard({ userId, userName }: { userId: string; use
                   </div>
                 }
               />
-              {a.meetingUrl ? (
-                <JoinCallButton appointment={a} className="self-start" />
-              ) : (
-                <button type="button" onClick={() => setEditing(a)} className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-primary hover:underline">
-                  <Link2 className="size-4" aria-hidden="true" /> {t('appointments.addLink')}
-                </button>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {a.meetingUrl ? (
+                  <JoinCallButton appointment={a} sessionPath={`/admin/appointments/${a.id}`} />
+                ) : (
+                  <button type="button" onClick={() => setEditing(a)} className="inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-semibold text-primary hover:underline">
+                    <Link2 className="size-4" aria-hidden="true" /> {t('appointments.addLink')}
+                  </button>
+                )}
+                <Link to={`/admin/appointments/${a.id}`} className="inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-semibold text-primary hover:underline">
+                  <NotebookPen className="size-4" aria-hidden="true" /> {t('session.open')}
+                </Link>
+              </div>
             </li>
           ))}
         </ul>
+      )}
+      {past.length > 0 && (
+        <details className="text-sm">
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold text-muted">{t('session.past', { count: past.length })}</summary>
+          <ul className="mt-1 flex flex-col gap-2">
+            {past.map((a) => (
+              <li key={a.id}>
+                <Link to={`/admin/appointments/${a.id}`} className="-mx-2 block rounded-2xl p-2 hover:bg-ink/[0.04]">
+                  <AppointmentRow appointment={a} who={a.staffNotes ? <span className="text-muted">{a.staffNotes}</span> : <span className="text-muted italic">{t('session.noNotes')}</span>} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       {editing !== undefined && <AppointmentDialog open onClose={() => setEditing(undefined)} userId={userId} userName={userName} appointment={editing} />}
     </Card>

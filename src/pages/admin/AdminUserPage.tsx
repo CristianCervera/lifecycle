@@ -12,7 +12,8 @@ import { Button } from '../../components/ui/Button';
 import { Avatar, Badge, Card, SectionTitle } from '../../components/ui/Card';
 import { SectionLoader } from '../../components/ui/Spinner';
 import { useToast } from '../../components/ui/Toast';
-import { useAdminUser, useAdminUserActions, useAdminUserChat, useAdminUserConsent, useAdminUserCycles, useAdminUserNotes, useAdminUsers, useSaveDayNote } from '../../hooks/queries';
+import { useAdminUser, useAdminUserActions, useAdminUserChat, useAdminUserConsent, useAdminUserCycles, useAdminUserAppointments, useAdminUserNotes, useAdminUsers, useSaveDayNote } from '../../hooks/queries';
+import { appointmentTime, localDate } from '../../lib/appointments';
 import { ConsentDetails } from '../../components/ConsentDetails';
 import { UserAppointmentsCard } from '../../components/appointments/UserAppointmentsCard';
 import { useErrorMessage } from '../../hooks/useErrorMessage';
@@ -183,11 +184,21 @@ function ChartSupervision({ user }: { user: User }) {
   const cycles = useAdminUserCycles(user.id, allowed);
   const notesQuery = useAdminUserNotes(user.id, allowed);
   const saveNote = useSaveDayNote(user.id);
+  const sessionsQuery = useAdminUserAppointments(user.id);
   const notes = useMemo(() => {
     const byDate = new Map((notesQuery.data ?? []).map((n) => [n.date, n.body]));
-    return { get: (date: string) => byDate.get(date), save: (date: string, body: string) => saveNote.mutateAsync({ date, body }) };
+    const sessionsByDate = new Map<string, { id: string; time: string; notes: string | null }[]>();
+    for (const a of sessionsQuery.data ?? []) {
+      const day = localDate(a.startsAt);
+      sessionsByDate.set(day, [...(sessionsByDate.get(day) ?? []), { id: a.id, time: appointmentTime(a.startsAt, i18n.language), notes: a.staffNotes ?? null }]);
+    }
+    return {
+      get: (date: string) => byDate.get(date),
+      save: (date: string, body: string) => saveNote.mutateAsync({ date, body }),
+      sessions: (date: string) => sessionsByDate.get(date) ?? [],
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [notesQuery.data]);
+  }, [notesQuery.data, sessionsQuery.data, i18n.language]);
   const chat = useAdminUserChat(user.id, true);
   const actions = useAdminUserActions(user.id);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);

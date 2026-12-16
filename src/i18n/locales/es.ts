@@ -607,6 +607,23 @@ const es: Translation = {
     submit: 'Añadir',
     done: '{{name}} está ahora en tu tutoría',
   },
+  session: {
+    title: 'Sesión',
+    live: 'En curso',
+    notes: 'Notas de la sesión',
+    placeholder: 'Escribe aquí mientras habláis: lo que te cuenta, dudas, acuerdos, próximos pasos…',
+    privacy: 'Se guardan solas y solo las ve el equipo de instructores. Aparecen en la gráfica del usuario, en el día de la cita.',
+    savedAt: 'Guardado a las {{time}}',
+    unsaved: 'Sin guardar…',
+    error: 'No se pudo guardar. Revisa la conexión.',
+    backToUser: 'Ficha de {{name}}',
+    open: 'Notas de la sesión',
+    chip: 'Cita {{time}}',
+    chipLabel: 'Notas de la cita de las {{time}}',
+    past_one: 'Sesión anterior',
+    past_other: '{{count}} sesiones anteriores',
+    noNotes: 'Sin notas',
+  },
   notFound: { title: 'Página no encontrada', cta: 'Ir al inicio' },
 };
 

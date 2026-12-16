@@ -50,7 +50,7 @@ export function AgendaPage() {
                       <Link to={`/admin/users/${a.user.id}`} className="-mx-2 block rounded-2xl p-2 transition hover:bg-ink/[0.04]">
                         <AppointmentRow appointment={a} who={peopleOf(a, t('common.and'))} actions={<ChevronRight className="size-5 shrink-0 text-muted" aria-hidden="true" />} />
                       </Link>
-                      <JoinCallButton appointment={a} className="ml-16 self-start" />
+                      <JoinCallButton appointment={a} sessionPath={`/admin/appointments/${a.id}`} className="ml-16 self-start" />
                     </li>
                   ))}
                 </ul>

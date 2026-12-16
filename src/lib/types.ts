@@ -138,6 +138,9 @@ export interface Appointment {
   /** Video call link (e.g. Google Meet). */
   meetingUrl: string | null;
   notes: string | null;
+  /** Instructor's private session notes (only in staff responses). */
+  staffNotes?: string | null;
+  staffNotesUpdatedAt?: string | null;
   status: 'SCHEDULED' | 'CANCELLED';
   /** Chart owner and, for linked accounts, both people. */
   user: { id: string; members: PersonRef[] };

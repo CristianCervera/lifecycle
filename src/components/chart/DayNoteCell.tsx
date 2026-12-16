@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { NotebookPen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/cn';
+
+/** A session (appointment) held that day, with a link to its notes. */
+export interface DaySession {
+  id: string;
+  time: string;
+  notes: string | null;
+}
 
 export interface DayNotes {
   get: (date: string) => string | undefined;
   save: (date: string, body: string) => Promise<unknown>;
+  sessions?: (date: string) => DaySession[];
 }
 
 /** Box under a day of the chart where the instructor writes their own note (saved when leaving the box). */
@@ -28,8 +38,23 @@ export function DayNoteCell({ date, label, notes, className }: { date: string; l
     }
   };
 
+  const sessions = notes.sessions?.(date) ?? [];
   return (
-    <div className={cn('relative', className)}>
+    <div className={cn('relative flex flex-col gap-1', className)}>
+      {sessions.map((s) => (
+        <Link
+          key={s.id}
+          to={`/admin/appointments/${s.id}`}
+          title={s.notes ?? undefined}
+          aria-label={t('session.chipLabel', { time: s.time })}
+          className="flex shrink-0 flex-col rounded-lg bg-primary-soft px-1.5 py-1 text-left text-[11px] leading-tight text-primary hover:brightness-95"
+        >
+          <span className="flex items-center gap-1 font-bold">
+            <NotebookPen className="size-3" aria-hidden="true" /> {t('session.chip', { time: s.time })}
+          </span>
+          {s.notes && <span className="line-clamp-2 text-ink/80">{s.notes}</span>}
+        </Link>
+      ))}
       <textarea
         value={value}
         onChange={(e) => setValue(e.target.value)}
@@ -38,7 +63,7 @@ export function DayNoteCell({ date, label, notes, className }: { date: string; l
         aria-label={t('notes.cellLabel', { date: label })}
         placeholder="+"
         className={cn(
-          'size-full resize-none rounded-xl border border-dashed border-ink/15 bg-transparent p-1.5 text-xs leading-snug placeholder:text-center placeholder:text-base placeholder:text-muted/60 focus:border-solid focus:border-primary focus:bg-surface focus:outline-none',
+          'min-h-12 w-full flex-1 resize-none rounded-xl border border-dashed border-ink/15 bg-transparent p-1.5 text-xs leading-snug placeholder:text-center placeholder:text-base placeholder:text-muted/60 focus:border-solid focus:border-primary focus:bg-surface focus:outline-none',
           value.trim() && 'border-solid border-stamp-yellow-line/60 bg-stamp-yellow/25',
           state === 'error' && 'border-accent',
         )}
