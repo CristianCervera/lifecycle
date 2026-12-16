@@ -514,6 +514,14 @@ const en = {
     previous_other: 'See {{count}} previous consents',
     badge: 'No consent',
   },
+  notes: {
+    row: 'My notes',
+    cellLabel: 'Your note for {{date}}',
+    hint: 'Write whatever you need in each day’s box: it saves automatically and only instructors see it, not the user. Tap a day’s column to message them about it.',
+    saving: 'Saving…',
+    saved: 'Saved',
+    error: 'Not saved',
+  },
   notFound: { title: 'Page not found', cta: 'Go home' },
 };
 

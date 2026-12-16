@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/cn';
 import { formatDate } from '../../lib/dates';
 import type { Cycle, CycleDay } from '../../lib/types';
+import { DayNoteCell, type DayNotes } from './DayNoteCell';
 import { Stamp, symbolLabel } from './Stamp';
 
 /** Height of each row, shared by the sticky labels and the day columns so they line up. */
@@ -10,18 +11,24 @@ const ROW = {
   head: 'h-14',
   stamp: 'h-24',
   text: 'h-[5.5rem]',
+  note: 'h-28',
 };
 
 interface CycleDetailProps {
   cycle: Cycle;
   onSelectDay?: (date: string) => void;
+  selectedDate?: string | null;
+  /** Days with something to point out (e.g. messages about them). */
+  highlightDates?: Set<string>;
+  /** Adds a row of boxes where the instructor writes a note for each day. */
+  notes?: DayNotes;
 }
 
 /**
  * Large chart of one cycle, like the classic Billings chart:
  * one column per day with its date, the stamp (colour + symbol), the sensation and the appearance.
  */
-export function CycleDetail({ cycle, onSelectDay }: CycleDetailProps) {
+export function CycleDetail({ cycle, onSelectDay, selectedDate, highlightDates, notes }: CycleDetailProps) {
   const { t, i18n } = useTranslation();
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -49,6 +56,7 @@ export function CycleDetail({ cycle, onSelectDay }: CycleDetailProps) {
         <span className={cn(ROW.stamp, 'flex items-center')}>{t('chart.stampRow')}</span>
         <span className={cn(ROW.text, 'flex items-start pt-2')}>{t('observation.sensation.label')}</span>
         <span className={cn(ROW.text, 'flex items-start pt-2')}>{t('observation.mucus.label')}</span>
+        {notes && <span className={cn(ROW.note, 'mt-1 flex items-start border-t border-ink/10 pt-2')}>{t('notes.row')}</span>}
       </div>
 
       <div ref={scroller} className="scrollbar-none -mr-2 flex-1 overflow-x-auto pr-2" role="list" aria-label={t('chart.detailLabel')}>
@@ -69,7 +77,10 @@ export function CycleDetail({ cycle, onSelectDay }: CycleDetailProps) {
               <>
                 <span className={cn(ROW.head, 'flex flex-col items-center justify-end pb-1 leading-tight')}>
                   <span className="text-[11px] capitalize text-muted">{formatDate(d.date, 'EEE d MMM', i18n.language)}</span>
-                  <span className="font-display text-lg font-bold">{d.dayOfCycle}</span>
+                  <span className="flex items-center gap-1 font-display text-lg font-bold">
+                    {d.dayOfCycle}
+                    {highlightDates?.has(d.date) && <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />}
+                  </span>
                 </span>
                 <span className={cn(ROW.stamp, 'flex items-center justify-center')}>
                   <Stamp
@@ -92,6 +103,7 @@ export function CycleDetail({ cycle, onSelectDay }: CycleDetailProps) {
               </>
             );
             const today = cycle.isCurrent && d.date === cycle.endDate;
+            const selected = selectedDate === d.date;
             return (
               <div key={d.date} role="listitem" className="w-[5.75rem] shrink-0 sm:w-28">
                 {onSelectDay ? (
@@ -100,9 +112,10 @@ export function CycleDetail({ cycle, onSelectDay }: CycleDetailProps) {
                     onClick={() => onSelectDay(d.date)}
                     aria-label={label}
                     aria-current={today ? 'date' : undefined}
+                    aria-pressed={selectedDate !== undefined ? selected : undefined}
                     className={cn(
                       'flex w-full cursor-pointer flex-col rounded-2xl transition hover:bg-ink/[0.04] active:scale-[0.98]',
-                      today && 'bg-primary-soft ring-2 ring-primary',
+                      (selectedDate !== undefined ? selected : today) && 'bg-primary-soft ring-2 ring-primary',
                     )}
                   >
                     {content}
@@ -112,6 +125,7 @@ export function CycleDetail({ cycle, onSelectDay }: CycleDetailProps) {
                     {content}
                   </div>
                 )}
+                {notes && <DayNoteCell date={d.date} label={formatDate(d.date, 'PPPP', i18n.language)} notes={notes} className={cn(ROW.note, 'mt-1 border-t border-ink/10 pt-2')} />}
               </div>
             );
           })}

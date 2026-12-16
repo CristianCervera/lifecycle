@@ -12,7 +12,7 @@ import { Button } from '../../components/ui/Button';
 import { Avatar, Badge, Card, SectionTitle } from '../../components/ui/Card';
 import { SectionLoader } from '../../components/ui/Spinner';
 import { useToast } from '../../components/ui/Toast';
-import { useAdminUser, useAdminUserActions, useAdminUserChat, useAdminUserConsent, useAdminUserCycles, useAdminUsers } from '../../hooks/queries';
+import { useAdminUser, useAdminUserActions, useAdminUserChat, useAdminUserConsent, useAdminUserCycles, useAdminUserNotes, useAdminUsers, useSaveDayNote } from '../../hooks/queries';
 import { ConsentDetails } from '../../components/ConsentDetails';
 import { useErrorMessage } from '../../hooks/useErrorMessage';
 import { formatDate } from '../../lib/dates';
@@ -180,6 +180,13 @@ function ChartSupervision({ user }: { user: User }) {
   // Without the user's consent the chart stays hidden
   const allowed = consent.data ? !consent.data.required : false;
   const cycles = useAdminUserCycles(user.id, allowed);
+  const notesQuery = useAdminUserNotes(user.id, allowed);
+  const saveNote = useSaveDayNote(user.id);
+  const notes = useMemo(() => {
+    const byDate = new Map((notesQuery.data ?? []).map((n) => [n.date, n.body]));
+    return { get: (date: string) => byDate.get(date), save: (date: string, body: string) => saveNote.mutateAsync({ date, body }) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notesQuery.data]);
   const chat = useAdminUserChat(user.id, true);
   const actions = useAdminUserActions(user.id);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -211,11 +218,14 @@ function ChartSupervision({ user }: { user: User }) {
           ) : cycles.data && cycles.data.cycles.length > 0 ? (
             <>
               <StatsGrid stats={cycles.data.stats} />
-              <p className="text-sm text-muted">{t('admin.selectDayHint')}</p>
+              <p className="text-sm text-muted">{t('notes.hint')}</p>
               {cycles.data.cycles.map((c) => (
                 <CycleCard
                   key={c.startDate}
                   cycle={c}
+                  large={c.isCurrent}
+                  expandable
+                  notes={notes}
                   selectedDate={selectedDate}
                   highlightDates={commentedDates}
                   onSelectDay={(d) => setSelectedDate((cur) => (cur === d ? null : d))}

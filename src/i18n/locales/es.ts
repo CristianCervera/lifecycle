@@ -516,6 +516,14 @@ const es: Translation = {
     previous_other: 'Ver {{count}} consentimientos anteriores',
     badge: 'Sin consentimiento',
   },
+  notes: {
+    row: 'Mis notas',
+    cellLabel: 'Tu nota del {{date}}',
+    hint: 'Escribe en la casilla de cada día lo que necesites anotar: se guarda sola y solo la ve el equipo de instructores, no el usuario. Toca la columna de un día para escribirle sobre él en el chat.',
+    saving: 'Guardando…',
+    saved: 'Guardada',
+    error: 'No se guardó',
+  },
   notFound: { title: 'Página no encontrada', cta: 'Ir al inicio' },
 };
 

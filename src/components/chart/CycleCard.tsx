@@ -4,6 +4,7 @@ import { formatDate } from '../../lib/dates';
 import type { Cycle } from '../../lib/types';
 import { Badge, Card } from '../ui/Card';
 import { CycleDetail } from './CycleDetail';
+import type { DayNotes } from './DayNoteCell';
 import { CycleStrip } from './CycleStrip';
 
 interface CycleCardProps {
@@ -15,9 +16,11 @@ interface CycleCardProps {
   large?: boolean;
   /** Shows a «See details / Compact» switch. */
   expandable?: boolean;
+  /** Instructor notes row (detailed view). */
+  notes?: DayNotes;
 }
 
-export function CycleCard({ cycle, onSelectDay, selectedDate, highlightDates, large, expandable }: CycleCardProps) {
+export function CycleCard({ cycle, onSelectDay, selectedDate, highlightDates, large, expandable, notes }: CycleCardProps) {
   const { t, i18n } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const detailed = large || expanded;
@@ -67,7 +70,7 @@ export function CycleCard({ cycle, onSelectDay, selectedDate, highlightDates, la
       </dl>
       {detailed ? (
         <div className="mt-3">
-          <CycleDetail cycle={cycle} onSelectDay={onSelectDay} />
+          <CycleDetail cycle={cycle} onSelectDay={onSelectDay} selectedDate={notes ? selectedDate : undefined} highlightDates={highlightDates} notes={notes} />
         </div>
       ) : (
         <CycleStrip cycle={cycle} onSelectDay={onSelectDay} selectedDate={selectedDate} highlightDates={highlightDates} />

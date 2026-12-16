@@ -128,6 +128,14 @@ export interface ManagedUser extends User {
   currentCycle: { startDate: string; day: number; peakDate: string | null; todayStamp: Stamp | null } | null;
 }
 
+/** Private note of the instructor about a day of the chart. */
+export interface DayNote {
+  date: string;
+  body: string;
+  updatedAt: string;
+  author: PersonRef | null;
+}
+
 export interface Consent {
   id: string;
   code: string;

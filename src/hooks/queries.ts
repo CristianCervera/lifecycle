@@ -10,6 +10,7 @@ import type {
   CyclesResponse,
   ChatMessage,
   Consent,
+  DayNote,
   ConsentState,
   Locale,
   ManagedUser,
@@ -211,6 +212,23 @@ export const useAdminUserCycles = (id: string, enabled = true) =>
     queryFn: () => api.get<CyclesResponse>(`/admin/users/${id}/cycles?today=${todayIso()}`),
     enabled,
   });
+
+export const useAdminUserNotes = (id: string, enabled = true) =>
+  useQuery({
+    queryKey: [...keys.adminUser(id), 'notes'],
+    queryFn: async () => (await api.get<{ notes: DayNote[] }>(`/admin/users/${id}/notes`)).notes,
+    enabled,
+  });
+
+export function useSaveDayNote(id: string) {
+  const qc = useQueryClient();
+  const key = [...keys.adminUser(id), 'notes'];
+  return useMutation({
+    mutationFn: ({ date, body }: { date: string; body: string }) => api.put<{ note: DayNote | null }>(`/admin/users/${id}/notes/${date}`, { body }),
+    onSuccess: ({ note }, { date }) =>
+      qc.setQueryData<DayNote[]>(key, (prev = []) => [...prev.filter((n) => n.date !== date), ...(note ? [note] : [])].sort((a, b) => a.date.localeCompare(b.date))),
+  });
+}
 
 export const useAdminUserChat = (id: string, live = false) =>
   useQuery({
