@@ -137,7 +137,7 @@ export function AdminDashboardPage() {
               </Button>
             )}
             <Button onClick={() => setInviteOpen(true)}>
-              <UserPlus className="size-4.5" /> {t('admin.invite')}
+              <UserPlus className="size-4.5" /> {isSuper ? t('admin.inviteAny') : t('admin.invite')}
             </Button>
           </div>
         }

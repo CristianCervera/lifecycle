@@ -115,8 +115,8 @@ export function UserFormDialog({ open, onClose, user }: UserFormDialogProps) {
     <Dialog
       open={open}
       onClose={onClose}
-      title={editing ? t('admin.editTitle', { name: user.firstName }) : t('admin.inviteTitle')}
-      description={editing ? undefined : t('admin.inviteText')}
+      title={editing ? t('admin.editTitle', { name: user.firstName }) : form.role === 'ADMIN' ? t('admin.inviteInstructorTitle') : t('admin.inviteTitle')}
+      description={editing ? undefined : form.role === 'ADMIN' ? t('admin.inviteInstructorText') : t('admin.inviteText')}
     >
       {fallbackUrl ? (
         <div className="flex flex-col gap-4">

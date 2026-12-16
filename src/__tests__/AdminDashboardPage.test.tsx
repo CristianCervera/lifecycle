@@ -47,6 +47,31 @@ describe('<AdminDashboardPage />', () => {
     expect(await screen.findByText('Invitation sent to nueva@test.dev')).toBeInTheDocument();
   });
 
+  it('the administrator invites instructors (not administrators)', async () => {
+    const superadmin = testUser({ id: 's1', role: 'SUPERADMIN', firstName: 'Sara', email: 'sara@test.dev' });
+    const { calls } = mockApi({
+      ...sessionFor(superadmin),
+      'GET /admin/stats': () => ({ body: { totalUsers: 2, activeUsers: 1, pendingUsers: 1, disabledUsers: 0, chartingThisWeek: 1 } }),
+      'GET /admin/users': () => ({ body: { users } }),
+      'GET /admin/instructors': () => ({ body: { instructors: [] } }),
+      'POST /admin/users': (body) => ({ status: 201, body: { user: { ...testUser(), ...(body as object) } } }),
+    });
+    renderRoute(<AdminDashboardPage />, { path: '/admin', route: '/admin' });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Invite user or instructor' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Invite a new user' });
+    const roles = within(dialog).getByRole('radiogroup', { name: 'Role' });
+    expect(within(roles).getAllByRole('radio').map((r) => r.textContent)).toEqual([expect.stringContaining('User'), expect.stringContaining('Instructor')]);
+    expect(within(roles).queryByText(/Administrator/)).not.toBeInTheDocument();
+
+    await userEvent.click(within(roles).getByRole('radio', { name: /Instructor/ }));
+    expect(screen.getByRole('dialog', { name: 'Invite a new instructor' })).toBeInTheDocument();
+    await userEvent.type(within(dialog).getByLabelText('Email'), 'ines@test.dev');
+    await userEvent.type(within(dialog).getByLabelText('First name'), 'Inés');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
+    await waitFor(() => expect(calls.find((c) => c.method === 'POST' && c.path === '/admin/users')?.body).toMatchObject({ email: 'ines@test.dev', role: 'ADMIN' }));
+  });
+
   it('shows the API error when the email already exists', async () => {
     mockApi({
       ...sessionFor(admin),
