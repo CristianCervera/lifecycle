@@ -41,9 +41,10 @@ describe('superadmin', () => {
     const dialog = await screen.findByRole('dialog');
     await userEvent.type(within(dialog).getByLabelText('Email'), 'new@test.dev');
     await userEvent.type(within(dialog).getByLabelText('First name'), 'Nora');
+    await userEvent.type(within(dialog).getByLabelText('Initial password'), 'Inicial123');
     await waitFor(() => expect(within(dialog).getByRole('option', { name: 'Inés Gil' })).toBeInTheDocument());
     await userEvent.selectOptions(within(dialog).getByLabelText('Instructor'), 'a1');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create account' }));
     await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.path === '/admin/users')).toBe(true));
     expect(calls.find((c) => c.method === 'POST' && c.path === '/admin/users')?.body).toMatchObject({ email: 'new@test.dev', firstName: 'Nora', role: 'USER', adminId: 'a1' });
   });
@@ -60,7 +61,8 @@ describe('superadmin', () => {
     expect(within(dialog).queryByLabelText('Instructor')).not.toBeInTheDocument();
     await userEvent.type(within(dialog).getByLabelText('Email'), 'inst@test.dev');
     await userEvent.type(within(dialog).getByLabelText('First name'), 'Iván');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
+    await userEvent.type(within(dialog).getByLabelText('Initial password'), 'Inicial123');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create account' }));
     await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.path === '/admin/users')).toBe(true));
     const body = calls.find((c) => c.method === 'POST' && c.path === '/admin/users')?.body as Record<string, unknown>;
     expect(body).toMatchObject({ role: 'ADMIN' });
@@ -81,6 +83,20 @@ describe('superadmin', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true));
     expect(calls.find((c) => c.method === 'PATCH')?.body).toEqual({ email: 'lucia.m@test.dev' });
+  });
+
+  it('sets a new password for the user', async () => {
+    const { calls } = mockApi({
+      ...sessionFor(superadmin),
+      'GET /admin/instructors': () => ({ body: { instructors: [] } }),
+      'PATCH /admin/users/u1': (body) => ({ body: { user: { ...testUser(), ...(body as object) } } }),
+    });
+    renderRoute(<UserFormDialog open onClose={() => {}} user={testUser({ id: 'u1' })} />);
+    const dialog = await screen.findByRole('dialog', { name: 'Edit Lucía' });
+    await userEvent.type(within(dialog).getByLabelText('New password (optional)'), 'Cambiada123');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(calls.find((c) => c.method === 'PATCH')?.body).toEqual({ password: 'Cambiada123' }));
+    expect(await screen.findByText('Password updated')).toBeInTheDocument();
   });
 });
 

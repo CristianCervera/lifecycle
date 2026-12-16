@@ -31,12 +31,12 @@ describe('<RegisterPage />', () => {
     expect(await screen.findByTestId('redirected')).toBeInTheDocument();
   });
 
-  it('explains when the email already has an invitation', async () => {
-    mockApi({ ...sessionFor(null), 'POST /auth/register': () => ({ status: 409, body: { error: { code: 'EMAIL_INVITED' } } }) });
+  it('explains when the email already has an account', async () => {
+    mockApi({ ...sessionFor(null), 'POST /auth/register': () => ({ status: 409, body: { error: { code: 'EMAIL_IN_USE' } } }) });
     renderRoute(<RegisterPage />, { path: '/register', route: '/register' });
     await fill();
     await userEvent.click(screen.getByRole('checkbox'));
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('use the link your instructor emailed you');
+    expect(await screen.findByRole('alert')).toHaveTextContent('There is already an account with this email.');
   });
 });

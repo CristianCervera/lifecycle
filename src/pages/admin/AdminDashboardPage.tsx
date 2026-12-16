@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
-import { Activity, ChevronRight, Clock, GraduationCap, MessageCircle, Search, ShieldAlert, UserPlus, Users, UserCheck } from 'lucide-react';
+import { Activity, ChevronRight, GraduationCap, MessageCircle, Search, ShieldAlert, UserPlus, Users, UserCheck, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthProvider';
 import { Stamp } from '../../components/chart/Stamp';
@@ -99,7 +99,7 @@ export function AdminDashboardPage() {
   const isSuper = actor?.role === 'SUPERADMIN';
   const stats = useAdminStats();
   const users = useAdminUsers();
-  const [inviteOpen, setInviteOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
   const [claimOpen, setClaimOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -120,7 +120,9 @@ export function AdminDashboardPage() {
     isSuper
       ? { label: t('admin.stats.admins'), value: stats.data?.totalAdmins, icon: GraduationCap }
       : { label: t('admin.stats.active'), value: stats.data?.activeUsers, icon: UserCheck },
-    { label: t('admin.stats.pending'), value: stats.data?.pendingUsers, icon: Clock },
+    isSuper
+      ? { label: t('admin.stats.active'), value: stats.data?.activeUsers, icon: UserCheck }
+      : { label: t('admin.stats.disabled'), value: stats.data?.disabledUsers, icon: UserX },
     { label: t('admin.stats.charting'), value: stats.data?.chartingThisWeek, icon: Activity },
   ];
 
@@ -136,8 +138,8 @@ export function AdminDashboardPage() {
                 <UserCheck className="size-4.5" /> {t('claim.cta')}
               </Button>
             )}
-            <Button onClick={() => setInviteOpen(true)}>
-              <UserPlus className="size-4.5" /> {isSuper ? t('admin.inviteAny') : t('admin.invite')}
+            <Button onClick={() => setCreateOpen(true)}>
+              <UserPlus className="size-4.5" /> {isSuper ? t('admin.createAny') : t('admin.create')}
             </Button>
           </div>
         }
@@ -188,7 +190,7 @@ export function AdminDashboardPage() {
           </label>
         )}
         <div className="scrollbar-none flex gap-1.5 overflow-x-auto">
-          {(['all', 'ACTIVE', 'PENDING', 'DISABLED', ...(isSuper ? (['NO_INSTRUCTOR'] as const) : [])] as const).map((f) => (
+          {(['all', 'ACTIVE', 'DISABLED', ...(isSuper ? (['NO_INSTRUCTOR'] as const) : [])] as const).map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
@@ -210,7 +212,7 @@ export function AdminDashboardPage() {
         <Card className="flex flex-col items-center gap-4 py-14 text-center">
           <UserPlus className="size-10 text-primary" />
           <p className="text-muted">{t('admin.empty')}</p>
-          <Button onClick={() => setInviteOpen(true)}>{t('admin.invite')}</Button>
+          <Button onClick={() => setCreateOpen(true)}>{isSuper ? t('admin.createAny') : t('admin.create')}</Button>
         </Card>
       ) : filtered.length === 0 ? (
         <p className="py-10 text-center text-muted">{t('admin.noResults')}</p>
@@ -222,7 +224,7 @@ export function AdminDashboardPage() {
         </ul>
       )}
 
-      <UserFormDialog open={inviteOpen} onClose={() => setInviteOpen(false)} />
+      <UserFormDialog open={createOpen} onClose={() => setCreateOpen(false)} />
       {claimOpen && <ClaimUserDialog open onClose={() => setClaimOpen(false)} />}
     </div>
   );

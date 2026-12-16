@@ -1,4 +1,4 @@
-import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useEffect, useId, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/cn';
@@ -40,12 +40,20 @@ export const TextField = forwardRef<HTMLInputElement, FieldProps>(function TextF
   );
 });
 
-export const PasswordField = forwardRef<HTMLInputElement, FieldProps>(function PasswordField(
-  { label, error, hint, className, id, ...props },
+interface PasswordFieldProps extends FieldProps {
+  /** Shows the text (e.g. right after generating a password); the eye button still toggles it. */
+  revealed?: boolean;
+}
+
+export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField(
+  { label, error, hint, className, id, revealed, ...props },
   ref,
 ) {
   const { t } = useTranslation();
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(!!revealed);
+  useEffect(() => {
+    if (revealed) setVisible(true);
+  }, [revealed]);
   const autoId = useId();
   const inputId = id ?? autoId;
   return (

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ArrowLeft, Ban, CheckCircle2, ChevronRight, GraduationCap, Mail, Pencil, ShieldCheck, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Ban, CheckCircle2, ChevronRight, GraduationCap, Pencil, ShieldCheck, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CycleCard } from '../../components/chart/CycleCard';
 import { ExportChartButton } from '../../components/chart/ExportChartButton';
@@ -8,7 +8,6 @@ import { StampLegend } from '../../components/chart/Stamp';
 import { StatsGrid } from '../../components/chart/StatsGrid';
 import { BipSettings } from '../../components/BipSettings';
 import { ChatThread } from '../../components/ChatThread';
-import { InvitationLink } from '../../components/InvitationLink';
 import { Button } from '../../components/ui/Button';
 import { Avatar, Badge, Card, SectionTitle } from '../../components/ui/Card';
 import { SectionLoader } from '../../components/ui/Spinner';
@@ -33,7 +32,6 @@ export function AdminUserPage() {
   const user = useAdminUser(id);
   const [editOpen, setEditOpen] = useState(false);
   const actions = useAdminUserActions(id);
-  const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
 
   if (user.isLoading) return <SectionLoader />;
   if (!user.data) {
@@ -100,19 +98,6 @@ export function AdminUserPage() {
           <Button variant="soft" size="sm" onClick={() => setEditOpen(true)}>
             <Pencil className="size-4" /> {t('admin.edit')}
           </Button>
-          {u.status === 'PENDING' && (
-            <Button variant="soft" size="sm" loading={actions.resend.isPending} onClick={() =>
-                actions.resend.mutate(undefined, {
-                  onSuccess: (res) => {
-                    if (!res.emailSent && res.invitationUrl) setFallbackUrl(res.invitationUrl);
-                    else toast(t('admin.resent'));
-                  },
-                  onError,
-                })
-              }>
-              <Mail className="size-4" /> {t('admin.resend')}
-            </Button>
-          )}
           {u.status !== 'PENDING' && (
             <Button
               variant="secondary"
@@ -133,7 +118,6 @@ export function AdminUserPage() {
       </Card>
 
       {u.status === 'PENDING' && <p className="rounded-2xl bg-primary-soft p-4 text-sm font-semibold text-primary">{t('admin.pendingBanner')}</p>}
-      {u.status === 'PENDING' && fallbackUrl && <InvitationLink url={fallbackUrl} />}
 
       {u.role === 'ADMIN' ? <AssignedUsers instructorId={u.id} /> : <ChartSupervision user={u} />}
 

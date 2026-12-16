@@ -94,7 +94,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   try {
     return await raw<T>(path, init);
   } catch (err) {
-    const isAuthFlow = /^\/auth\/(login|refresh|logout|invitations|forgot-password|reset-password)/.test(path);
+    const isAuthFlow = /^\/auth\/(login|register|refresh|logout|forgot-password|reset-password)/.test(path);
     if (err instanceof ApiError && err.status === 401 && !isAuthFlow) {
       const session = await refreshSession();
       if (session) return raw<T>(path, init);

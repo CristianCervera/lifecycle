@@ -5,7 +5,6 @@ import { homeFor, useAuth } from './auth/AuthProvider';
 import { AppShell } from './components/layout/AppShell';
 import { AuthLayout } from './components/layout/AuthLayout';
 import { FullScreenLoader } from './components/ui/Spinner';
-import { AcceptInvitePage } from './pages/auth/AcceptInvitePage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
@@ -34,10 +33,11 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      {/* Old invitation links (accounts are no longer created by invitation) */}
+      <Route path="/invite/*" element={<Navigate to="/" replace />} />
 
       <Route element={<AuthLayout />}>
-        {/* Invitation and reset links work whether or not someone is logged in */}
-        <Route path="/invite/:token" element={<AcceptInvitePage />} />
+        {/* Reset links work whether or not someone is logged in */}
         <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
         <Route element={<GuestOnly />}>
           <Route path="/login" element={<LoginPage />} />

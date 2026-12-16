@@ -21,11 +21,6 @@ import type {
   User,
 } from '../lib/types';
 
-export interface InvitationResult {
-  emailSent: boolean;
-  invitationUrl?: string;
-}
-
 export const keys = {
   cycles: ['cycles'] as const,
   observations: ['observations'] as const,
@@ -282,6 +277,8 @@ export interface UserFormData {
   locale: Locale;
   role?: ManageableRole;
   adminId?: string | null;
+  /** Initial password (create) or a new one set by staff (edit). */
+  password?: string;
 }
 
 export const useAdminUserCycles = (id: string, enabled = true) =>
@@ -323,10 +320,10 @@ export const useAdminChatUnread = (enabled = true) =>
     enabled,
   });
 
-export function useInviteUser() {
+export function useCreateUser() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: UserFormData) => api.post<{ user: User } & InvitationResult>('/admin/users', data),
+    mutationFn: (data: UserFormData) => api.post<{ user: User; emailSent: boolean }>('/admin/users', data),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['admin'] });
     },
@@ -337,10 +334,9 @@ export function useAdminUserActions(id: string) {
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin'] });
   return {
-    resend: useMutation({ mutationFn: () => api.post<InvitationResult>(`/admin/users/${id}/resend-invitation`) }),
     update: useMutation({
       mutationFn: (data: Partial<UserFormData> & { status?: 'ACTIVE' | 'DISABLED' }) =>
-        api.patch<{ user: User; invitation?: InvitationResult }>(`/admin/users/${id}`, data),
+        api.patch<{ user: User }>(`/admin/users/${id}`, data),
       onSuccess: refresh,
     }),
     remove: useMutation({ mutationFn: () => api.delete(`/admin/users/${id}`), onSuccess: refresh }),
