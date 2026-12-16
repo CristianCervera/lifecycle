@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAdminAppointments, useAppointmentActions } from '../../hooks/queries';
 import { useErrorMessage } from '../../hooks/useErrorMessage';
@@ -38,6 +39,10 @@ export function AppointmentDialog({ open, onClose, userId, userName, appointment
   const [time, setTime] = useState(initial ? `${pad(initial.getHours())}:${pad(initial.getMinutes())}` : '18:00');
   const [duration, setDuration] = useState(String(appointment?.durationMinutes ?? 60));
   const [location, setLocation] = useState(appointment?.location ?? '');
+  const [meetingUrl, setMeetingUrl] = useState(appointment?.meetingUrl ?? '');
+  const linkError = meetingUrl.trim() && !/^https:\/\/\S+$/i.test(meetingUrl.trim()) ? t('appointments.linkInvalid') : null;
+  // Once it has started, only the call link, place and note can change
+  const started = !!appointment && new Date(appointment.startsAt) <= new Date();
   const [notes, setNotes] = useState(appointment?.notes ?? '');
   const [error, setError] = useState<unknown>(null);
 
@@ -48,6 +53,7 @@ export function AppointmentDialog({ open, onClose, userId, userName, appointment
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (linkError) return;
     const [y, m, d] = date.split('-').map(Number);
     const [hh, mm] = time.split(':').map(Number);
     const startsAt = new Date(y!, m! - 1, d!, hh, mm);
@@ -56,10 +62,12 @@ export function AppointmentDialog({ open, onClose, userId, userName, appointment
       durationMinutes: Number(duration),
       timeZone: browserTimeZone(),
       location: location.trim() || null,
+      meetingUrl: meetingUrl.trim() || null,
       notes: notes.trim() || null,
     };
     try {
-      if (appointment) await update.mutateAsync({ id: appointment.id, data });
+      if (appointment && started) await update.mutateAsync({ id: appointment.id, data: { location: data.location, meetingUrl: data.meetingUrl, notes: data.notes } });
+      else if (appointment) await update.mutateAsync({ id: appointment.id, data });
       else await create.mutateAsync({ userId, data });
       toast(appointment ? t('appointments.updated') : t('appointments.created'));
       onClose();
@@ -76,8 +84,8 @@ export function AppointmentDialog({ open, onClose, userId, userName, appointment
       description={t('appointments.dialogText', { name: userName })}
     >
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <MonthCalendar value={date} onSelect={setDate} min={todayIso()} busy={busy} />
-        <div className="rounded-2xl bg-ink/[0.04] p-3 text-sm dark:bg-white/[0.05]" aria-live="polite">
+        {!started && <MonthCalendar value={date} onSelect={setDate} min={todayIso()} busy={busy} />}
+        <div hidden={started} className="rounded-2xl bg-ink/[0.04] p-3 text-sm dark:bg-white/[0.05]" aria-live="polite">
           {sameDay.length === 0 ? (
             <p className="text-muted">{t('appointments.freeDay')}</p>
           ) : (
@@ -93,7 +101,7 @@ export function AppointmentDialog({ open, onClose, userId, userName, appointment
             </>
           )}
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3" hidden={started}>
           <TextField label={t('appointments.time')} type="time" required value={time} onChange={(e) => setTime(e.target.value)} step={300} />
           <SelectField
             label={t('appointments.duration')}
@@ -101,6 +109,27 @@ export function AppointmentDialog({ open, onClose, userId, userName, appointment
             onChange={(e) => setDuration(e.target.value)}
             options={DURATIONS.map((m) => ({ value: String(m), label: t('appointments.minutes', { count: m }) }))}
           />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <TextField
+            label={t('appointments.meetingUrl')}
+            type="url"
+            inputMode="url"
+            placeholder="https://meet.google.com/abc-defg-hij"
+            maxLength={500}
+            value={meetingUrl}
+            onChange={(e) => setMeetingUrl(e.target.value)}
+            error={linkError}
+            hint={t('appointments.meetingUrlHint')}
+          />
+          <a
+            href="https://meet.google.com/new"
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            {t('appointments.createMeet')} <ExternalLink className="size-3.5" aria-hidden="true" />
+          </a>
         </div>
         <TextField label={t('appointments.location')} placeholder={t('appointments.locationPlaceholder')} maxLength={200} value={location} onChange={(e) => setLocation(e.target.value)} />
         <TextArea label={t('appointments.notes')} maxLength={1000} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />

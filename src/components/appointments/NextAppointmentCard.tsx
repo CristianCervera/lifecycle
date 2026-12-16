@@ -8,6 +8,7 @@ import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { useToast } from '../ui/Toast';
 import { AppointmentRow } from './AppointmentRow';
+import { JoinCallButton } from './JoinCallButton';
 
 /** Home module: the user's next appointment with their instructor. */
 export function NextAppointmentCard() {
@@ -46,6 +47,7 @@ export function NextAppointmentCard() {
         </h2>
       </div>
       <AppointmentRow appointment={next} who={instructor && t('appointments.withInstructor', { name: instructor })} />
+      <JoinCallButton appointment={next} className="self-start" />
       {next.notes && <p className="rounded-2xl bg-ink/[0.04] p-3 text-sm dark:bg-white/[0.05]">{next.notes}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button variant="secondary" size="sm" loading={saving} onClick={() => void addToCalendar()}>

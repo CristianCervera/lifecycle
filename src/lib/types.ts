@@ -135,6 +135,8 @@ export interface Appointment {
   durationMinutes: number;
   timeZone: string;
   location: string | null;
+  /** Video call link (e.g. Google Meet). */
+  meetingUrl: string | null;
   notes: string | null;
   status: 'SCHEDULED' | 'CANCELLED';
   /** Chart owner and, for linked accounts, both people. */
@@ -147,6 +149,7 @@ export interface AppointmentInput {
   durationMinutes: number;
   timeZone: string;
   location?: string | null;
+  meetingUrl?: string | null;
   notes?: string | null;
 }
 

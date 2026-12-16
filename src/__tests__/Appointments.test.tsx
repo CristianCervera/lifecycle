@@ -39,6 +39,24 @@ describe('appointments', () => {
     expect(screen.getByRole('button', { name: 'Add to my calendar' })).toBeInTheDocument();
   });
 
+  it('shows the video call link, highlighted when the appointment is on', async () => {
+    const now = new Date();
+    mockApi({
+      ...sessionFor(testUser()),
+      'GET /appointments': () => ({ body: { appointments: [appt(new Date(now.getTime() - 10 * 60_000), { meetingUrl: 'https://meet.google.com/abc-defg-hij' })] } }),
+    });
+    renderRoute(<NextAppointmentCard />);
+    const join = await screen.findByRole('link', { name: 'Join the video call' });
+    expect(join).toHaveAttribute('href', 'https://meet.google.com/abc-defg-hij');
+    expect(join).toHaveAttribute('target', '_blank');
+  });
+
+  it('a later appointment shows the link without urgency', async () => {
+    mockApi({ ...sessionFor(testUser()), 'GET /appointments': () => ({ body: { appointments: [appt(inDays(3), { meetingUrl: 'https://meet.google.com/x' })] } }) });
+    renderRoute(<NextAppointmentCard />);
+    expect(await screen.findByRole('link', { name: 'Video call link' })).toBeInTheDocument();
+  });
+
   it('nothing is shown without appointments', async () => {
     const { calls } = mockApi({ ...sessionFor(testUser()), 'GET /appointments': () => ({ body: { appointments: [] } }) });
     const { container } = renderRoute(<NextAppointmentCard />);
@@ -59,12 +77,19 @@ describe('appointments', () => {
     await userEvent.clear(time);
     await userEvent.type(time, '19:30');
     await userEvent.type(screen.getByLabelText('Place'), 'Consulta');
+    expect(screen.getByRole('link', { name: /Create a Google Meet meeting/ })).toHaveAttribute('href', 'https://meet.google.com/new');
+    const link = screen.getByLabelText('Video call link');
+    await userEvent.type(link, 'meet.google.com/abc');
+    await userEvent.click(screen.getByRole('button', { name: 'Schedule' }));
+    expect(await screen.findByText('Paste a full link starting with https://')).toBeInTheDocument();
+    await userEvent.clear(link);
+    await userEvent.type(link, 'https://meet.google.com/abc-defg-hij');
     await userEvent.click(screen.getByRole('button', { name: 'Schedule' }));
     await waitFor(() => expect(calls.find((c) => c.path === '/admin/users/u1/appointments')).toBeTruthy());
     const body = calls.find((c) => c.path === '/admin/users/u1/appointments')!.body as { startsAt: string; durationMinutes: number; location: string; timeZone: string };
     const start = new Date(body.startsAt);
     expect([start.getHours(), start.getMinutes()]).toEqual([19, 30]);
-    expect(body).toMatchObject({ durationMinutes: 60, location: 'Consulta' });
+    expect(body).toMatchObject({ durationMinutes: 60, location: 'Consulta', meetingUrl: 'https://meet.google.com/abc-defg-hij' });
     expect(body.timeZone).toBeTruthy();
   });
 

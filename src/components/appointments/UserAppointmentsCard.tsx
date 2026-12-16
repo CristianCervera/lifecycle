@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarPlus, Pencil, X } from 'lucide-react';
+import { CalendarPlus, Link2, Pencil, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAdminUserAppointments, useAppointmentActions } from '../../hooks/queries';
 import { useErrorMessage } from '../../hooks/useErrorMessage';
@@ -9,6 +9,7 @@ import { Card, SectionTitle } from '../ui/Card';
 import { useToast } from '../ui/Toast';
 import { AppointmentDialog } from './AppointmentDialog';
 import { AppointmentRow } from './AppointmentRow';
+import { JoinCallButton } from './JoinCallButton';
 
 /** Appointments with one user, from their page: schedule, change or cancel. */
 export function UserAppointmentsCard({ userId, userName }: { userId: string; userName: string }) {
@@ -38,7 +39,7 @@ export function UserAppointmentsCard({ userId, userName }: { userId: string; use
       ) : (
         <ul className="flex flex-col gap-3">
           {upcoming.map((a) => (
-            <li key={a.id}>
+            <li key={a.id} className="flex flex-col gap-2">
               <AppointmentRow
                 appointment={a}
                 actions={
@@ -52,6 +53,13 @@ export function UserAppointmentsCard({ userId, userName }: { userId: string; use
                   </div>
                 }
               />
+              {a.meetingUrl ? (
+                <JoinCallButton appointment={a} className="self-start" />
+              ) : (
+                <button type="button" onClick={() => setEditing(a)} className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-primary hover:underline">
+                  <Link2 className="size-4" aria-hidden="true" /> {t('appointments.addLink')}
+                </button>
+              )}
             </li>
           ))}
         </ul>
