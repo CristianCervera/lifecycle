@@ -32,8 +32,8 @@ const initial = (user?: User): UserFormData => ({
 
 /**
  * Create / edit an account.
- * - Superadmin: chooses the role (user or administrator/instructor) and the instructor of a user.
- * - Administrator: manages only their own users (role and instructor are fixed).
+ * - Superadmin: chooses the role (user or instructor) and the instructor of a user.
+ * - Instructor (ADMIN role): manages only their own users (role and instructor are fixed).
  */
 export function UserFormDialog({ open, onClose, user }: UserFormDialogProps) {
   const { t } = useTranslation();

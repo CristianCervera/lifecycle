@@ -21,6 +21,9 @@ describe('superadmin', () => {
     expect(await screen.findByRole('heading', { name: 'User management' })).toBeInTheDocument();
     expect(await screen.findByText('Inés Gil')).toBeInTheDocument();
     expect(screen.getByText('2 assigned users')).toBeInTheDocument();
+    // The ADMIN role is shown as «Instructor»
+    expect(screen.getAllByText('Instructor').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Administrator')).not.toBeInTheDocument();
     expect(screen.getByText('Instructor: Inés Gil')).toBeInTheDocument();
 
     await userEvent.selectOptions(screen.getByLabelText('Role'), 'ADMIN');
@@ -53,7 +56,7 @@ describe('superadmin', () => {
     });
     renderRoute(<UserFormDialog open onClose={() => {}} />);
     const dialog = await screen.findByRole('dialog');
-    await userEvent.click(within(dialog).getByRole('radio', { name: /Administrator/ }));
+    await userEvent.click(within(dialog).getByRole('radio', { name: /^Instructor/ }));
     expect(within(dialog).queryByLabelText('Instructor')).not.toBeInTheDocument();
     await userEvent.type(within(dialog).getByLabelText('Email'), 'inst@test.dev');
     await userEvent.type(within(dialog).getByLabelText('First name'), 'Iván');

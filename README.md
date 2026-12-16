@@ -40,9 +40,9 @@ Se despliega en Render junto con la API mediante el Blueprint [`render.yaml` de 
 - **Ajustes** – perfil, idioma, tema claro/oscuro/sistema, contraseña.
 
 **Superadmin**
-- **Gestión de usuarios** – todos los administradores y usuarios: crear, editar (incluido rol e instructor), desactivar y eliminar; filtros por rol y estado.
+- **Gestión de usuarios** – todos los instructores y usuarios: crear, editar (incluido rol e instructor), desactivar y eliminar; filtros por rol y estado.
 
-**Administrador (instructor)**
+**Instructor** (rol interno `ADMIN`)
 - **Panel** – sus usuarios: métricas, buscador, filtros e invitación (envía correo).
 - **Ficha de usuario** – gráficas, comentarios (generales o sobre un día), editar, reenviar invitación, desactivar o eliminar.
 
