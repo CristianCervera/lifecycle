@@ -9,6 +9,7 @@ import type {
   PersonRef,
   CyclesResponse,
   ChatMessage,
+  Conversation,
   Appointment,
   AppointmentInput,
   Consent,
@@ -247,8 +248,8 @@ export function useCoupleActions() {
 }
 
 // ---------- Admin ----------
-export const useAdminStats = () =>
-  useQuery({ queryKey: keys.adminStats, queryFn: () => api.get<AdminStats>(`/admin/stats?today=${todayIso()}`) });
+export const useAdminStats = (enabled = true) =>
+  useQuery({ queryKey: keys.adminStats, queryFn: () => api.get<AdminStats>(`/admin/stats?today=${todayIso()}`), enabled });
 
 export const useAdminUsers = (filters: { adminId?: string } = {}) =>
   useQuery({
@@ -317,6 +318,13 @@ export const useAdminUserChat = (id: string, live = false) =>
     refetchInterval: live ? 5000 : false,
   });
 
+export const useAdminConversations = (live = false) =>
+  useQuery({
+    queryKey: ['admin', 'chat', 'conversations'],
+    queryFn: async () => (await api.get<{ conversations: Conversation[] }>('/admin/chat/conversations')).conversations,
+    refetchInterval: live ? 10_000 : false,
+  });
+
 export const useAdminChatUnread = (enabled = true) =>
   useQuery({
     queryKey: ['admin', 'chat', 'unread'],
@@ -347,12 +355,15 @@ export function useAdminUserActions(id: string) {
     remove: useMutation({ mutationFn: () => api.delete(`/admin/users/${id}`), onSuccess: refresh }),
     sendMessage: useMutation({
       mutationFn: (data: { body: string; date?: string | null }) => api.post(`/admin/users/${id}/chat`, data),
-      onSuccess: () => qc.invalidateQueries({ queryKey: [...keys.adminUser(id), 'chat'] }),
+      onSuccess: () => {
+        void qc.invalidateQueries({ queryKey: [...keys.adminUser(id), 'chat'] });
+        void qc.invalidateQueries({ queryKey: ['admin', 'chat', 'conversations'] });
+      },
     }),
     readChat: useMutation({
       mutationFn: () => api.post(`/admin/users/${id}/chat/read`),
       onSuccess: () => {
-        void qc.invalidateQueries({ queryKey: ['admin', 'chat', 'unread'] });
+        void qc.invalidateQueries({ queryKey: ['admin', 'chat'] });
         void qc.invalidateQueries({ queryKey: keys.adminUsers });
       },
     }),

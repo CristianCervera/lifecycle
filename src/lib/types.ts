@@ -131,6 +131,16 @@ export interface ManagedUser extends User {
   currentCycle: { startDate: string; day: number; peakDate: string | null; todayStamp: Stamp | null } | null;
 }
 
+/** Conversation in the staff inbox (linked accounts share one). */
+export interface Conversation {
+  id: string;
+  /** Person whose page and chat endpoints are used. */
+  userId: string;
+  people: (PersonRef & { status: UserStatus })[];
+  unread: number;
+  lastMessage: { body: string; createdAt: string; mine: boolean; fromUser: string | null } | null;
+}
+
 export interface Appointment {
   id: string;
   startsAt: string;

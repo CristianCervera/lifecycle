@@ -21,28 +21,52 @@ type RoleFilter = 'all' | ManageableRole;
 
 const statusTone = { ACTIVE: 'success', PENDING: 'primary', DISABLED: 'neutral' } as const;
 
-function UserRow({ user, index, showInstructor }: { user: ManagedUser; index: number; showInstructor: boolean }) {
+/** Card of a person in the grid: photo, name, state and where they are in their cycle. */
+function PersonCard({ user, index, showInstructor }: { user: ManagedUser; index: number; showInstructor: boolean }) {
   const { t } = useTranslation();
   const isAdmin = user.role === 'ADMIN';
   const qc = useQueryClient();
   const prefetch = () => prefetchAdminUser(qc, user.id);
   const since = user.lastObservation ? daysBetween(todayIso(), user.lastObservation) : null;
+  const fullName = `${user.firstName} ${user.lastName}`.trim();
   return (
-    <motion.li initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 10) * 0.03 }}>
+    <motion.li initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 12) * 0.03 }} className="flex">
       <Link
         to={`/admin/users/${user.id}`}
         onPointerEnter={prefetch}
         onTouchStart={prefetch}
         onFocus={prefetch}
-        className="glass-card group flex items-center gap-4 rounded-[1.75rem] p-4 transition-transform hover:-translate-y-0.5 active:scale-[0.99]"
+        className="glass-card group flex w-full min-w-0 flex-col gap-3 rounded-[1.75rem] p-4 transition-transform sm:gap-4 sm:p-5 hover:-translate-y-0.5 active:scale-[0.99]"
       >
-        <Avatar name={`${user.firstName} ${user.lastName}`} src={user.avatarPath} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="truncate font-bold">
-              {user.firstName} {user.lastName}
-            </p>
-            <Badge tone={statusTone[user.status]}>{t(`admin.status.${user.status}`)}</Badge>
+        <div className="flex items-start justify-between gap-3">
+          <span className="relative">
+            <Avatar name={fullName} src={user.avatarPath} className="size-14 rounded-[1.25rem] text-lg sm:size-16 sm:rounded-[1.4rem] sm:text-xl" />
+            {user.unreadMessages > 0 && (
+              <span className="absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold leading-5 text-white" aria-hidden="true">
+                {user.unreadMessages > 9 ? '9+' : user.unreadMessages}
+              </span>
+            )}
+          </span>
+          {isAdmin ? (
+            <span className="grid size-10 place-items-center rounded-[12px] bg-primary-soft text-primary">
+              <GraduationCap className="size-5" />
+            </span>
+          ) : (
+            user.currentCycle && <Stamp stamp={user.currentCycle.todayStamp ?? 'NONE'} size="sm" />
+          )}
+        </div>
+
+        <div className="min-w-0">
+          <p className="truncate font-display text-base font-bold leading-tight sm:text-lg">{fullName}</p>
+          <p className="truncate text-xs text-muted sm:text-sm">{user.email}</p>
+          {showInstructor && !isAdmin && (
+            <p className="truncate text-xs text-muted">{user.instructor ? t('admin.instructorOf', { name: `${user.instructor.firstName} ${user.instructor.lastName}`.trim() }) : t('admin.noInstructor')}</p>
+          )}
+        </div>
+
+        {(user.status !== 'ACTIVE' || user.consentPending || user.unreadMessages > 0 || isAdmin) && (
+          <div className="flex flex-wrap gap-1.5">
+            {user.status !== 'ACTIVE' && <Badge tone={statusTone[user.status]}>{t(`admin.status.${user.status}`)}</Badge>}
             {user.consentPending && (
               <Badge tone="neutral">
                 <ShieldAlert className="size-3.5" aria-hidden="true" /> {t('consent.badge')}
@@ -59,12 +83,9 @@ function UserRow({ user, index, showInstructor }: { user: ManagedUser; index: nu
               </Badge>
             )}
           </div>
-          <p className="truncate text-sm text-muted">{user.email}</p>
-          {showInstructor && !isAdmin && (
-            <p className="truncate text-xs text-muted">{user.instructor ? t('admin.instructorOf', { name: `${user.instructor.firstName} ${user.instructor.lastName}`.trim() }) : t('admin.noInstructor')}</p>
-          )}
-        </div>
-        <div className="hidden text-right text-sm sm:block">
+        )}
+
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-ink/10 pt-3 text-xs sm:text-sm">
           {isAdmin ? (
             <p className="font-semibold">{t('admin.assignedUsers', { count: user.assignedUsers ?? 0 })}</p>
           ) : user.currentCycle ? (
@@ -72,22 +93,15 @@ function UserRow({ user, index, showInstructor }: { user: ManagedUser; index: nu
           ) : (
             <p className="text-muted">{t('admin.noRecords')}</p>
           )}
-          {since !== null && (
-            <p className={cn('text-xs', since > 3 ? 'text-accent' : 'text-muted')}>
-              {since === 0 ? t('common.today') : t('common.daysAgo', { count: since })}
-            </p>
-          )}
-        </div>
-        {isAdmin ? (
-          <span className="grid size-8 place-items-center rounded-[10px] bg-primary-soft text-primary">
-            <GraduationCap className="size-4" />
+          <span className="flex items-center gap-1">
+            {since !== null && (
+              <span className={cn('text-xs', since > 3 ? 'font-semibold text-accent' : 'text-muted')}>
+                {since === 0 ? t('common.today') : t('common.daysAgo', { count: since })}
+              </span>
+            )}
+            <ChevronRight className="size-4.5 text-muted transition group-hover:translate-x-0.5 group-hover:text-primary" />
           </span>
-        ) : user.currentCycle?.todayStamp ? (
-          <Stamp stamp={user.currentCycle.todayStamp} size="sm" />
-        ) : (
-          <Stamp stamp="NONE" size="sm" />
-        )}
-        <ChevronRight className="size-5 text-muted transition group-hover:translate-x-0.5 group-hover:text-primary" />
+        </div>
       </Link>
     </motion.li>
   );
@@ -97,7 +111,7 @@ export function AdminDashboardPage() {
   const { t } = useTranslation();
   const { user: actor } = useAuth();
   const isSuper = actor?.role === 'SUPERADMIN';
-  const stats = useAdminStats();
+  const stats = useAdminStats(isSuper);
   const users = useAdminUsers();
   const [createOpen, setCreateOpen] = useState(false);
   const [claimOpen, setClaimOpen] = useState(false);
@@ -145,26 +159,28 @@ export function AdminDashboardPage() {
         }
       />
 
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {cards.map((c, i) => (
-          <motion.div
-            key={c.label}
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: i * 0.05 }}
-            className={cn('rounded-[1.75rem] p-4', c.className ?? 'glass-card')}
-          >
-            <c.icon className={cn('mb-3 size-5', c.className ? 'text-white/80' : 'text-primary')} />
-            <dt className={cn('text-xs font-semibold', c.className ? 'text-white/80' : 'text-muted')}>{c.label}</dt>
-            <dd className="font-display text-3xl font-bold">{c.value ?? '—'}</dd>
-          </motion.div>
-        ))}
-      </dl>
+      {isSuper && (
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {cards.map((c, i) => (
+            <motion.div
+              key={c.label}
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: i * 0.05 }}
+              className={cn('rounded-[1.75rem] p-4', c.className ?? 'glass-card')}
+            >
+              <c.icon className={cn('mb-3 size-5', c.className ? 'text-white/80' : 'text-primary')} />
+              <dt className={cn('text-xs font-semibold', c.className ? 'text-white/80' : 'text-muted')}>{c.label}</dt>
+              <dd className="font-display text-3xl font-bold">{c.value ?? '—'}</dd>
+            </motion.div>
+          ))}
+        </dl>
+      )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <label className="relative flex-1">
           <span className="sr-only">{t('common.search')}</span>
-          <Search className="pointer-events-none absolute left-4 top-1/2 size-4.5 -translate-y-1/2 text-muted" />
+          <Search className="pointer-events-none absolute z-10 left-4 top-1/2 size-4.5 -translate-y-1/2 text-muted" />
           <input
             type="search"
             value={query}
@@ -217,9 +233,9 @@ export function AdminDashboardPage() {
       ) : filtered.length === 0 ? (
         <p className="py-10 text-center text-muted">{t('admin.noResults')}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid grid-cols-2 gap-3 xl:grid-cols-3">
           {filtered.map((u, i) => (
-            <UserRow key={u.id} user={u} index={i} showInstructor={isSuper} />
+            <PersonCard key={u.id} user={u} index={i} showInstructor={isSuper} />
           ))}
         </ul>
       )}
