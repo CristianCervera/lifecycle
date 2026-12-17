@@ -232,6 +232,8 @@ const es: Translation = {
     current: 'Ciclo actual',
     dayRow: 'Día',
     stampRow: 'Sello',
+    notesRow: 'Notas',
+    herNotesRow: 'Sus notas',
     detailLabel: 'Gráfica del ciclo día a día',
     seeDetail: 'Ver detalle',
     compact: 'Ver compacto',

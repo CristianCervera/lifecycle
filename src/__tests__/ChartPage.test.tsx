@@ -10,7 +10,7 @@ function chart() {
   // Past cycle with a Peak, then the current cycle
   const { observations } = toObservations('R R D M P M D D D D D R D M');
   const obs = (observations as ObservationInput[]).map((o) =>
-    o.date === '2026-01-14' ? { ...o, sensationText: 'un poco húmeda', mucusText: 'pegajoso, se rompe' } : o,
+    o.date === '2026-01-14' ? { ...o, sensationText: 'un poco húmeda', mucusText: 'pegajoso, se rompe', notes: 'Viaje a Madrid' } : o,
   );
   return { cycles: buildCycles(obs, '2026-01-14', DRY_BIP).reverse(), stats: { completedCycles: 1 }, bip: DRY_BIP };
 }
@@ -23,7 +23,8 @@ describe('<ChartPage />', () => {
     const days = within(detail).getAllByRole('button');
     expect(days).toHaveLength(3); // Jan 12-14
     const last = days.at(-1)!;
-    expect(last).toHaveAccessibleName(/Wednesday, January 14th, 2026 · Day 3 · Fertile · Sensation: un poco húmeda · Appearance: pegajoso, se rompe/);
+    expect(last).toHaveAccessibleName(/Wednesday, January 14th, 2026 · Day 3 · Fertile · Sensation: un poco húmeda · Appearance: pegajoso, se rompe · Notes: Viaje a Madrid/);
+    expect(within(last).getByText('Viaje a Madrid')).toBeInTheDocument();
     expect(within(last).getByText('un poco húmeda')).toBeInTheDocument();
     expect(within(last).getByText('pegajoso, se rompe')).toBeInTheDocument();
     // Days saved without text show the option name

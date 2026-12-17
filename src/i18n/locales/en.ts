@@ -230,6 +230,8 @@ const en = {
     current: 'Current cycle',
     dayRow: 'Day',
     stampRow: 'Stamp',
+    notesRow: 'Notes',
+    herNotesRow: 'Her notes',
     detailLabel: 'Cycle chart day by day',
     seeDetail: 'See details',
     compact: 'Compact view',

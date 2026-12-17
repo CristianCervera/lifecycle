@@ -11,6 +11,7 @@ const ROW = {
   head: 'h-14',
   stamp: 'h-24',
   text: 'h-[5.5rem]',
+  userNote: 'h-24',
   note: 'h-36',
 };
 
@@ -47,6 +48,9 @@ export function CycleDetail({ cycle, onSelectDay, selectedDate, highlightDates, 
     if (!o) return null;
     return o.mucusText?.trim() || t(`observation.mucus.${o.mucus}.title`);
   };
+  const notesOf = (d: CycleDay) => d.observation?.notes?.trim() || null;
+  // In the instructor's view the user's notes are labelled "hers"; the instructor's own row comes after.
+  const userNotesLabel = notes ? t('chart.herNotesRow') : t('chart.notesRow');
 
   return (
     <div className="flex">
@@ -56,6 +60,7 @@ export function CycleDetail({ cycle, onSelectDay, selectedDate, highlightDates, 
         <span className={cn(ROW.stamp, 'flex items-center')}>{t('chart.stampRow')}</span>
         <span className={cn(ROW.text, 'flex items-start pt-2')}>{t('observation.sensation.label')}</span>
         <span className={cn(ROW.text, 'flex items-start pt-2')}>{t('observation.mucus.label')}</span>
+        <span className={cn(ROW.userNote, 'flex items-start pt-2')}>{userNotesLabel}</span>
         {notes && <span className={cn(ROW.note, 'mt-1 flex items-start border-t border-ink/10 pt-2')}>{t('notes.row')}</span>}
       </div>
 
@@ -64,12 +69,14 @@ export function CycleDetail({ cycle, onSelectDay, selectedDate, highlightDates, 
           {cycle.days.map((d) => {
             const sensation = sensationOf(d);
             const appearance = appearanceOf(d);
+            const dayNotes = notesOf(d);
             const label = [
               formatDate(d.date, 'PPPP', i18n.language),
               `${t('chart.dayRow')} ${d.dayOfCycle}`,
               d.symbol ? symbolLabel(t, d.symbol) : t('stamps.NONE.label'),
               sensation && `${t('observation.sensation.label')}: ${sensation}`,
               appearance && `${t('observation.mucus.label')}: ${appearance}`,
+              dayNotes && `${userNotesLabel}: ${dayNotes}`,
             ]
               .filter(Boolean)
               .join(' · ');
@@ -99,6 +106,13 @@ export function CycleDetail({ cycle, onSelectDay, selectedDate, highlightDates, 
                 </span>
                 <span className={cn(ROW.text, 'line-clamp-4 border-t border-ink/10 px-1 pt-2 text-left text-xs leading-snug')}>
                   {appearance ?? <span className="text-muted">—</span>}
+                </span>
+                <span className={cn(ROW.userNote, 'border-t border-ink/10 px-1 pt-2 text-left')} title={dayNotes ?? undefined}>
+                  {dayNotes ? (
+                    <span className="line-clamp-4 rounded-lg bg-stamp-yellow/25 px-1.5 py-1 text-xs italic leading-snug">{dayNotes}</span>
+                  ) : (
+                    <span className="text-xs text-muted">—</span>
+                  )}
                 </span>
               </>
             );
