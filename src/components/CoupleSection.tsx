@@ -81,7 +81,7 @@ export function CoupleSection() {
       {couple?.status === 'ACCEPTED' && (
         <div className="flex flex-col gap-3 rounded-[1.25rem] bg-ink/[0.04] p-4 dark:bg-white/[0.05]">
           <div className="flex items-center gap-3">
-            <Avatar name={fullName(couple)} className="size-11 rounded-full text-sm" />
+            <Avatar name={fullName(couple)} src={couple.partner?.avatarPath} className="size-11 rounded-full text-sm" />
             <div>
               <p className="font-bold">{t('couple.linked', { name: fullName(couple) })}</p>
               <p className="text-xs text-muted">

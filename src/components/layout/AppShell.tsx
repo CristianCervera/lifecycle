@@ -93,11 +93,13 @@ export function AppShell() {
           </nav>
           {user && (
             <div className="glass-clear flex items-center gap-3 rounded-[1.5rem] p-2.5">
-              <Avatar name={`${user.firstName} ${user.lastName}`} className="size-10 rounded-full text-sm" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold">{user.firstName}</p>
-                <p className="truncate text-xs text-muted">{user.email}</p>
-              </div>
+              <NavLink to="/profile" aria-label={t('profile.title')} className="flex min-w-0 flex-1 items-center gap-3 rounded-full">
+                <Avatar name={`${user.firstName} ${user.lastName}`} src={user.avatarPath} className="size-10 rounded-full text-sm" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold">{user.firstName}</p>
+                  <p className="truncate text-xs text-muted">{user.email}</p>
+                </div>
+              </NavLink>
               <button onClick={() => void logout()} className="grid size-11 place-items-center rounded-full text-muted hover:text-ink" aria-label={t('common.logout')}>
                 <LogOut className="size-4.5" />
               </button>

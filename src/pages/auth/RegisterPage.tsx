@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { homeFor, useAuth } from '../../auth/AuthProvider';
 import { Button } from '../../components/ui/Button';
 import { PasswordField, TextField } from '../../components/ui/Field';
@@ -23,6 +23,7 @@ export function RegisterPage() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [accepted, setAccepted] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [touched, setTouched] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(false);
@@ -32,6 +33,7 @@ export function RegisterPage() {
     email: !EMAIL_RE.test(email.trim()) ? t('errors.email') : null,
     password: !isStrongPassword(password) ? t('errors.passwordRules') : null,
     confirm: confirm !== password ? t('errors.passwordMatch') : null,
+    acceptedTerms: !acceptedTerms ? t('auth.acceptTermsRequired') : null,
     accepted: !accepted ? t('auth.acceptRequired') : null,
   };
   const show = (k: keyof typeof errors) => (touched ? errors[k] : null);
@@ -49,6 +51,7 @@ export function RegisterPage() {
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         locale: currentLanguage(),
+        acceptTerms: true,
       });
       startSession(session);
       navigate(homeFor(session.user), { replace: true });
@@ -77,6 +80,19 @@ export function RegisterPage() {
       <TextField label={t('auth.email')} type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} error={show('email')} />
       <PasswordField label={t('auth.password')} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={show('password')} hint={t('auth.passwordHint')} />
       <PasswordField label={t('auth.confirmPassword')} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} error={show('confirm')} />
+      <label className="flex cursor-pointer items-start gap-3 text-sm">
+        <input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]" />
+        <span>
+          <Trans
+            i18nKey="auth.acceptTerms"
+            components={{
+              terms: <a href="/terms" target="_blank" rel="noopener" className="font-semibold text-primary underline" />,
+              privacy: <a href="/privacy" target="_blank" rel="noopener" className="font-semibold text-primary underline" />,
+            }}
+          />
+        </span>
+      </label>
+      {show('acceptedTerms') && <p className="-mt-2 text-xs font-semibold text-accent">{show('acceptedTerms')}</p>}
       <label className="flex cursor-pointer items-start gap-3 text-sm">
         <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]" />
         <span>{t('auth.acceptHealthData')}</span>

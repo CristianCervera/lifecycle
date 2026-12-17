@@ -66,7 +66,7 @@ export function AccountMenu({ className }: { className?: string }) {
       icon: UserRound,
       onSelect: () => {
         close(false);
-        navigate('/settings');
+        navigate('/profile');
       },
     },
     {
@@ -99,7 +99,7 @@ export function AccountMenu({ className }: { className?: string }) {
         }}
         className="glass-clear grid size-11 place-items-center rounded-full transition active:scale-95"
       >
-        <Avatar name={fullName} className="size-9 rounded-full text-xs" />
+        <Avatar name={fullName} src={user.avatarPath} className="size-9 rounded-full text-xs" />
       </button>
 
       <AnimatePresence>
@@ -117,7 +117,7 @@ export function AccountMenu({ className }: { className?: string }) {
             className="glass-strong absolute right-0 top-[calc(100%+0.5rem)] z-50 w-64 rounded-[1.5rem] p-2"
           >
             <div className="flex items-center gap-3 px-3 pb-3 pt-2" aria-hidden="true">
-              <Avatar name={fullName} className="size-10 rounded-full text-sm" />
+              <Avatar name={fullName} src={user.avatarPath} className="size-10 rounded-full text-sm" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold">{fullName}</p>
                 <p className="truncate text-xs text-muted">{user.email}</p>

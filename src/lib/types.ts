@@ -16,6 +16,8 @@ export interface User {
   adminId: string | null;
   lastLoginAt: string | null;
   createdAt: string;
+  /** Profile photo, relative to the API (see `apiUrl`), or null. */
+  avatarPath?: string | null;
 }
 
 export type Bleeding = 'NONE' | 'SPOTTING' | 'LIGHT' | 'MODERATE' | 'HEAVY';
@@ -108,6 +110,7 @@ export interface PersonRef {
   id: string;
   firstName: string;
   lastName: string;
+  avatarPath?: string | null;
 }
 
 export interface Instructor extends PersonRef {
@@ -202,7 +205,7 @@ export interface CoupleInfo {
   isRequester: boolean;
   /** True when the shared chart is my own chart. */
   ownsChart: boolean;
-  partner: { id: string; firstName: string; lastName: string; email: string } | null;
+  partner: { id: string; firstName: string; lastName: string; email: string; avatarPath?: string | null } | null;
   createdAt: string;
   acceptedAt: string | null;
 }

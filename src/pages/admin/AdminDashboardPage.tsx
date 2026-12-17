@@ -36,7 +36,7 @@ function UserRow({ user, index, showInstructor }: { user: ManagedUser; index: nu
         onFocus={prefetch}
         className="glass-card group flex items-center gap-4 rounded-[1.75rem] p-4 transition-transform hover:-translate-y-0.5 active:scale-[0.99]"
       >
-        <Avatar name={`${user.firstName} ${user.lastName}`} />
+        <Avatar name={`${user.firstName} ${user.lastName}`} src={user.avatarPath} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="truncate font-bold">

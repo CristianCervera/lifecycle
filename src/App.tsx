@@ -15,6 +15,8 @@ import { AgendaPage } from './pages/admin/AgendaPage';
 import { SessionPage } from './pages/admin/SessionPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { LegalPage } from './pages/LegalPage';
 import { ChartPage } from './pages/user/ChartPage';
 import { ConsentPage } from './pages/user/ConsentPage';
 import { DailyLogPage } from './pages/user/DailyLogPage';
@@ -35,6 +37,9 @@ export function App() {
       <Route path="/" element={<Home />} />
       {/* Old invitation links (accounts are no longer created by invitation) */}
       <Route path="/invite/*" element={<Navigate to="/" replace />} />
+      {/* Legal pages: public, with or without a session */}
+      <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+      <Route path="/terms" element={<LegalPage kind="terms" />} />
 
       <Route element={<AuthLayout />}>
         {/* Reset links work whether or not someone is logged in */}
@@ -50,6 +55,7 @@ export function App() {
         <Route element={<AppShell />}>
           <Route path="/learn" element={<LearnPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route element={<RequireAuth roles={['USER']} />}>
             <Route path="/consent" element={<ConsentPage />} />
             <Route element={<RequireConsent />}>

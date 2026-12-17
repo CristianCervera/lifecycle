@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { LogOut, Monitor, Moon, Sun } from 'lucide-react';
+import { Link } from 'react-router';
+import { ChevronRight, LogOut, Monitor, Moon, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthProvider';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
@@ -9,78 +9,29 @@ import { CoupleSection } from '../components/CoupleSection';
 import { PrivacySection } from '../components/PrivacySection';
 import { ReminderSection } from '../components/ReminderSection';
 import { Button } from '../components/ui/Button';
-import { Card, PageHeader, SectionTitle } from '../components/ui/Card';
+import { Avatar, Card, PageHeader, SectionTitle } from '../components/ui/Card';
 import { ChoiceGroup } from '../components/ui/Choice';
-import { PasswordField, TextField } from '../components/ui/Field';
-import { useToast } from '../components/ui/Toast';
-import { useChangePassword, useUpdateProfile } from '../hooks/queries';
-import { useErrorMessage } from '../hooks/useErrorMessage';
 import { useTheme, type ThemePreference } from '../hooks/useTheme';
-import { isStrongPassword } from './auth/validation';
 import { InstallAppCard } from '../components/pwa/InstallAppCard';
+import { LegalLinks } from './LegalPage';
 
 export function SettingsPage() {
   const { t } = useTranslation();
-  const { user, setUser, logout } = useAuth();
+  const { user, logout } = useAuth();
   const { theme, setTheme } = useTheme();
-  const toast = useToast();
-  const errorMessage = useErrorMessage();
-  const updateProfile = useUpdateProfile();
-  const changePassword = useChangePassword();
-
-  const [firstName, setFirstName] = useState(user?.firstName ?? '');
-  const [lastName, setLastName] = useState(user?.lastName ?? '');
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-
-  const saveProfile = (e: FormEvent) => {
-    e.preventDefault();
-    if (!firstName.trim()) return;
-    updateProfile.mutate(
-      { firstName: firstName.trim(), lastName: lastName.trim() },
-      {
-        onSuccess: ({ user: u }) => {
-          setUser(u);
-          toast(t('settings.profileSaved'));
-        },
-        onError: (err) => toast(errorMessage(err)!, 'error'),
-      },
-    );
-  };
-
-  const savePassword = (e: FormEvent) => {
-    e.preventDefault();
-    if (!isStrongPassword(newPassword)) return;
-    changePassword.mutate(
-      { currentPassword, newPassword },
-      {
-        onSuccess: () => {
-          setCurrentPassword('');
-          setNewPassword('');
-          toast(t('settings.passwordChanged'));
-        },
-        onError: (err) => toast(errorMessage(err)!, 'error'),
-      },
-    );
-  };
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t('settings.title')} />
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <SectionTitle className="mb-4">{t('settings.profile')}</SectionTitle>
-          <form onSubmit={saveProfile} className="flex flex-col gap-4">
-            <TextField label={t('auth.email')} value={user?.email ?? ''} disabled readOnly />
-            <div className="grid grid-cols-2 gap-3">
-              <TextField label={t('auth.firstName')} value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-              <TextField label={t('auth.lastName')} value={lastName} onChange={(e) => setLastName(e.target.value)} />
-            </div>
-            <Button type="submit" variant="soft" loading={updateProfile.isPending} className="self-start">
-              {t('settings.saveProfile')}
-            </Button>
-          </form>
-        </Card>
+        <Link to="/profile" className="glass-card group flex items-center gap-4 rounded-[1.75rem] p-5 transition hover:-translate-y-0.5">
+          <Avatar name={`${user?.firstName ?? ''} ${user?.lastName ?? ''}`} src={user?.avatarPath} className="size-14 rounded-full text-lg" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-bold">{`${user?.firstName ?? ''} ${user?.lastName ?? ''}`.trim()}</p>
+            <p className="truncate text-sm text-muted">{t('profile.settingsLink')}</p>
+          </div>
+          <ChevronRight className="size-5 text-muted transition group-hover:translate-x-0.5" aria-hidden="true" />
+        </Link>
 
         <Card className="flex flex-col gap-5">
           <SectionTitle>{t('settings.appearance')}</SectionTitle>
@@ -105,24 +56,6 @@ export function SettingsPage() {
           </div>
         </Card>
 
-        <Card>
-          <SectionTitle className="mb-4">{t('settings.security')}</SectionTitle>
-          <form onSubmit={savePassword} className="flex flex-col gap-4">
-            <PasswordField label={t('settings.currentPassword')} autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
-            <PasswordField
-              label={t('auth.newPassword')}
-              autoComplete="new-password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              hint={t('auth.passwordHint')}
-              error={newPassword && !isStrongPassword(newPassword) ? t('errors.passwordRules') : null}
-            />
-            <Button type="submit" variant="soft" loading={changePassword.isPending} disabled={!currentPassword || !isStrongPassword(newPassword)} className="self-start">
-              {t('settings.changePassword')}
-            </Button>
-          </form>
-        </Card>
-
         {user?.role === 'USER' && <ConsentSection />}
         {user?.role === 'USER' && <CoupleSection />}
         {user?.role === 'USER' && <ReminderSection />}
@@ -134,6 +67,7 @@ export function SettingsPage() {
           <SectionTitle>{t('settings.about')}</SectionTitle>
           <InstallAppCard />
           <p className="text-xs leading-relaxed text-muted">{t('common.disclaimer')}</p>
+          <LegalLinks className="-my-2 flex flex-wrap items-center text-sm font-semibold text-primary" />
           <Button variant="secondary" onClick={() => void logout()} className="self-start">
             <LogOut className="size-4" /> {t('common.logout')}
           </Button>

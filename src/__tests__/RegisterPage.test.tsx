@@ -21,12 +21,21 @@ describe('<RegisterPage />', () => {
     await fill();
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByText('We need your consent to create the account.')).toBeInTheDocument();
+    expect(screen.getByText('You must accept the terms and the privacy policy.')).toBeInTheDocument();
     expect(calls.some((c) => c.path === '/auth/register')).toBe(false);
 
-    await userEvent.click(screen.getByRole('checkbox'));
+    // The terms checkbox links to both legal pages (opened in a new tab so the form is kept)
+    const terms = screen.getByRole('checkbox', { name: /I have read and accept the Terms and conditions/ });
+    expect(screen.getByRole('link', { name: 'Terms and conditions' })).toHaveAttribute('href', '/terms');
+    expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('target', '_blank');
+    await userEvent.click(terms);
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(calls.some((c) => c.path === '/auth/register')).toBe(false); // the health data consent is still missing
+
+    await userEvent.click(screen.getByRole('checkbox', { name: /health data/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
     await waitFor(() =>
-      expect(calls.find((c) => c.path === '/auth/register')?.body).toMatchObject({ email: 'nuria@test.dev', password: 'Secreta123', firstName: 'Nuria' }),
+      expect(calls.find((c) => c.path === '/auth/register')?.body).toMatchObject({ email: 'nuria@test.dev', password: 'Secreta123', firstName: 'Nuria', acceptTerms: true }),
     );
     expect(await screen.findByTestId('redirected')).toBeInTheDocument();
   });
@@ -35,7 +44,7 @@ describe('<RegisterPage />', () => {
     mockApi({ ...sessionFor(null), 'POST /auth/register': () => ({ status: 409, body: { error: { code: 'EMAIL_IN_USE' } } }) });
     renderRoute(<RegisterPage />, { path: '/register', route: '/register' });
     await fill();
-    await userEvent.click(screen.getByRole('checkbox'));
+    for (const box of screen.getAllByRole('checkbox')) await userEvent.click(box);
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('There is already an account with this email.');
   });

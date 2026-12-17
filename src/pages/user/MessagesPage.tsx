@@ -42,7 +42,7 @@ export function MessagesPage() {
   return (
     <div className="flex h-[calc(100dvh-13rem)] flex-col lg:h-[calc(100dvh-6rem)]">
       <header className="mb-3 flex items-center gap-3">
-        <Avatar name={name} className="size-12 rounded-full" />
+        <Avatar name={name} src={instructor.avatarPath} className="size-12 rounded-full" />
         <div>
           <h1 className="font-display text-2xl font-bold leading-tight">{name}</h1>
           <p className="text-sm text-muted">{t('chat.yourInstructor')}</p>

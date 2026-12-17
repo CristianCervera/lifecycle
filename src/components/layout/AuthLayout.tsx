@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '../LanguageSwitcher';
 import { Wordmark } from '../ui/Logo';
+import { LegalLinks } from '../../pages/LegalPage';
 
 const HERO_STAMPS = [
   'var(--stamp-red)', 'var(--stamp-red)', 'var(--stamp-red)', 'var(--stamp-red)', 'var(--stamp-green)', 'var(--stamp-green)',
@@ -74,6 +75,7 @@ export function AuthLayout() {
           </motion.div>
         </div>
         <p className="mx-auto max-w-md text-center text-xs text-muted">{t('common.disclaimer')}</p>
+        <LegalLinks className="mx-auto -mb-2 flex items-center justify-center text-xs font-semibold text-muted" />
       </section>
     </div>
   );

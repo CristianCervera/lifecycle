@@ -218,6 +218,11 @@ export const useUpdateProfile = () =>
       api.patch<{ user: User }>('/auth/me', data),
   });
 
+export const useUploadAvatar = () =>
+  useMutation({ mutationFn: (image: Blob) => api.uploadImage<{ user: User }>('/auth/me/avatar', image) });
+
+export const useRemoveAvatar = () => useMutation({ mutationFn: () => api.delete<{ user: User }>('/auth/me/avatar') });
+
 export const useChangePassword = () =>
   useMutation({
     mutationFn: (data: { currentPassword: string; newPassword: string }) => api.post('/auth/me/password', data),

@@ -1,4 +1,5 @@
-import type { HTMLAttributes } from 'react';
+import { useState, type HTMLAttributes } from 'react';
+import { apiUrl } from '../../lib/api';
 import { cn } from '../../lib/cn';
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
@@ -24,7 +25,8 @@ export function Badge({ className, tone = 'neutral', ...props }: HTMLAttributes<
   return <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold', tones[tone], className)} {...props} />;
 }
 
-export function Avatar({ name, className }: { name: string; className?: string }) {
+export function Avatar({ name, src, className }: { name: string; src?: string | null; className?: string }) {
+  const [failed, setFailed] = useState<string | null>(null);
   const initials = name
     .split(/\s+/)
     .filter(Boolean)
@@ -33,6 +35,18 @@ export function Avatar({ name, className }: { name: string; className?: string }
     .join('');
   // Deterministic hue from the name for a playful but stable avatar.
   const hue = [...name].reduce((acc, c) => acc + c.charCodeAt(0), 0) % 360;
+  const url = src ? apiUrl(src) : null;
+  if (url && failed !== url)
+    return (
+      <img
+        src={url}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        onError={() => setFailed(url)}
+        className={cn('size-11 shrink-0 rounded-2xl bg-primary-soft object-cover', className)}
+      />
+    );
   return (
     <span
       className={cn('grid size-11 shrink-0 place-items-center rounded-2xl font-bold text-white', className)}

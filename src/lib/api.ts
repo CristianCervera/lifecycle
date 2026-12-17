@@ -118,4 +118,9 @@ export const api = {
   ics: (path: string) => request<Blob>(path, { headers: { Accept: 'text/calendar' } }),
   /** Uploads a PDF as the raw request body. */
   uploadPdf: <T>(path: string, file: Blob) => request<T>(path, { method: 'POST', body: file, headers: { 'Content-Type': 'application/pdf' } }),
+  /** Uploads an image as the raw request body. */
+  uploadImage: <T>(path: string, file: Blob) => request<T>(path, { method: 'PUT', body: file, headers: { 'Content-Type': file.type || 'image/jpeg' } }),
 };
+
+/** Absolute URL of an API path (for <img src>, e.g. profile photos). */
+export const apiUrl = (path: string) => `${BASE_URL}${path}`;

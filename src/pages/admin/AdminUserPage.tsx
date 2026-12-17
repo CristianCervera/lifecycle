@@ -69,7 +69,7 @@ export function AdminUserPage() {
       </Link>
 
       <Card className="flex flex-col gap-5 sm:flex-row sm:items-center">
-        <Avatar name={fullName} className="size-16 rounded-3xl text-xl" />
+        <Avatar name={fullName} src={u.avatarPath} className="size-16 rounded-3xl text-xl" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-display text-3xl font-bold">{fullName}</h1>
@@ -315,7 +315,7 @@ function AssignedUsers({ instructorId }: { instructorId: string }) {
           {users.data.map((u) => (
             <li key={u.id}>
               <Link to={`/admin/users/${u.id}`} className="flex min-h-11 items-center gap-3 rounded-[1.25rem] p-2 hover:bg-ink/[0.04]">
-                <Avatar name={`${u.firstName} ${u.lastName}`} className="size-10 text-sm" />
+                <Avatar name={`${u.firstName} ${u.lastName}`} src={u.avatarPath} className="size-10 text-sm" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">
                     {u.firstName} {u.lastName}
