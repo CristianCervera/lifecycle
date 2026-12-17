@@ -102,17 +102,13 @@ export function CycleDetail({ cycle, onSelectDay, selectedDate, highlightDates, 
                   />
                 </span>
                 <span className={cn(ROW.text, 'line-clamp-4 border-t border-ink/10 px-1 pt-2 text-left text-xs leading-snug')}>
-                  {sensation ?? <span className="text-muted">—</span>}
+                  {sensation}
                 </span>
                 <span className={cn(ROW.text, 'line-clamp-4 border-t border-ink/10 px-1 pt-2 text-left text-xs leading-snug')}>
-                  {appearance ?? <span className="text-muted">—</span>}
+                  {appearance}
                 </span>
                 <span className={cn(ROW.userNote, 'border-t border-ink/10 px-1 pt-2 text-left')} title={dayNotes ?? undefined}>
-                  {dayNotes ? (
-                    <span className="line-clamp-4 rounded-lg bg-stamp-yellow/25 px-1.5 py-1 text-xs italic leading-snug">{dayNotes}</span>
-                  ) : (
-                    <span className="text-xs text-muted">—</span>
-                  )}
+                  {dayNotes && <span className="line-clamp-4 rounded-lg bg-stamp-yellow/25 px-1.5 py-1 text-xs italic leading-snug">{dayNotes}</span>}
                 </span>
               </>
             );

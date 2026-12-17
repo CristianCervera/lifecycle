@@ -68,7 +68,7 @@ export function AppShell() {
   const isActive = (to: string) => location.pathname === to || (to.startsWith('/log') && location.pathname.startsWith('/log')) || (to === '/admin' && location.pathname.startsWith('/admin/users'));
 
   return (
-    <div className="min-h-dvh bg-aurora lg:grid lg:grid-cols-[296px_1fr]">
+    <div className="min-h-dvh bg-aurora lg:grid lg:grid-cols-[296px_minmax(0,1fr)]">
       {/* Desktop: floating glass sidebar */}
       <aside className="sticky top-0 hidden h-dvh p-3 lg:block">
         <div className="glass flex h-full flex-col rounded-[2rem] p-5">
@@ -108,7 +108,7 @@ export function AppShell() {
         </div>
       </aside>
 
-      <div className="flex min-h-dvh flex-col">
+      <div className="flex min-h-dvh min-w-0 flex-col">
         {/* Mobile: transparent bar with scroll-edge blur and glass controls */}
         <header className="sticky top-0 z-30 lg:hidden">
           <div className="scroll-edge-top absolute inset-0 -bottom-6" aria-hidden="true" />
