@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { motion } from 'motion/react';
-import { BookOpen, CalendarClock, CalendarDays, ChevronLeft, LogOut, MessageCircle, Plus, Settings, Sun, Users } from 'lucide-react';
+import { BookOpen, CalendarClock, CalendarDays, ChevronLeft, MessageCircle, Plus, Sun, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthProvider';
 import { cn } from '../../lib/cn';
@@ -11,7 +11,6 @@ import { InstallBanner } from '../pwa/InstallBanner';
 import { AccountMenu } from './AccountMenu';
 import { todayIso } from '../../lib/dates';
 import { isStaff } from '../../lib/types';
-import { Avatar } from '../ui/Card';
 import { Wordmark } from '../ui/Logo';
 
 interface NavItem {
@@ -35,7 +34,6 @@ export function useNavItems(): NavItem[] {
       { to: '/admin/messages', label: t('nav.messages'), icon: MessageCircle, badge: staffUnread.data },
       { to: '/admin/agenda', label: t('nav.agenda'), icon: CalendarClock },
       { to: '/learn', label: t('nav.learn'), icon: BookOpen },
-      { to: '/settings', label: t('nav.settings'), icon: Settings },
     ];
   }
   return [
@@ -44,7 +42,6 @@ export function useNavItems(): NavItem[] {
     { to: '/messages', label: t('nav.messages'), icon: MessageCircle, badge: userUnread.data },
     { to: `/log/${todayIso()}`, label: t('nav.log'), icon: Plus, primary: true },
     { to: '/learn', label: t('nav.learn'), icon: BookOpen },
-    { to: '/settings', label: t('nav.settings'), icon: Settings },
   ];
 }
 
@@ -59,7 +56,7 @@ function UnreadBadge({ count, className }: { count: number; className?: string }
 
 export function AppShell() {
   const { t } = useTranslation();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const items = useNavItems();
   const location = useLocation();
   const compact = useScrollCompact();
@@ -92,20 +89,7 @@ export function AppShell() {
               );
             })}
           </nav>
-          {user && (
-            <div className="glass-clear flex items-center gap-3 rounded-[1.5rem] p-2.5">
-              <NavLink to="/profile" aria-label={t('profile.title')} className="flex min-w-0 flex-1 items-center gap-3 rounded-full">
-                <Avatar name={`${user.firstName} ${user.lastName}`} src={user.avatarPath} className="size-10 rounded-full text-sm" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold">{user.firstName}</p>
-                  <p className="truncate text-xs text-muted">{user.email}</p>
-                </div>
-              </NavLink>
-              <button onClick={() => void logout()} className="grid size-11 place-items-center rounded-full text-muted hover:text-ink" aria-label={t('common.logout')}>
-                <LogOut className="size-4.5" />
-              </button>
-            </div>
-          )}
+          {user && <AccountMenu variant="card" />}
         </div>
       </aside>
 

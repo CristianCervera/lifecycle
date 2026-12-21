@@ -1,14 +1,17 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { LogOut, UserRound } from 'lucide-react';
+import { ChevronUp, LogOut, Settings, UserRound } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthProvider';
 import { cn } from '../../lib/cn';
 import { Avatar } from '../ui/Card';
 
-/** Avatar button (top right) that opens the account menu: profile and sign out. */
-export function AccountMenu({ className }: { className?: string }) {
+/**
+ * Account menu: profile, settings and sign out.
+ * `avatar`: round button (top right on mobile). `card`: the user card at the bottom of the desktop sidebar (opens upwards).
+ */
+export function AccountMenu({ className, variant = 'avatar' }: { className?: string; variant?: 'avatar' | 'card' }) {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -70,6 +73,15 @@ export function AccountMenu({ className }: { className?: string }) {
       },
     },
     {
+      key: 'settings',
+      label: t('nav.settings'),
+      icon: Settings,
+      onSelect: () => {
+        close(false);
+        navigate('/settings');
+      },
+    },
+    {
       key: 'logout',
       label: t('common.logout'),
       icon: LogOut,
@@ -97,9 +109,24 @@ export function AccountMenu({ className }: { className?: string }) {
             setOpen(true);
           }
         }}
-        className="glass-clear grid size-11 place-items-center rounded-full transition active:scale-95"
+        className={
+          variant === 'card'
+            ? 'glass-clear flex w-full items-center gap-3 rounded-[1.5rem] p-2.5 text-left transition hover:bg-primary-soft/60 active:scale-[0.98]'
+            : 'glass-clear grid size-11 place-items-center rounded-full transition active:scale-95'
+        }
       >
-        <Avatar name={fullName} src={user.avatarPath} className="size-9 rounded-full text-xs" />
+        {variant === 'card' ? (
+          <>
+            <Avatar name={fullName} src={user.avatarPath} className="size-10 rounded-full text-sm" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-bold">{user.firstName}</span>
+              <span className="block truncate text-xs text-muted">{user.email}</span>
+            </span>
+            <ChevronUp className={cn('mr-1 size-4.5 text-muted transition-transform', !open && 'rotate-180')} aria-hidden="true" />
+          </>
+        ) : (
+          <Avatar name={fullName} src={user.avatarPath} className="size-9 rounded-full text-xs" />
+        )}
       </button>
 
       <AnimatePresence>
@@ -109,12 +136,15 @@ export function AccountMenu({ className }: { className?: string }) {
             role="menu"
             aria-label={t('accountMenu.label')}
             onKeyDown={onMenuKey}
-            initial={{ opacity: 0, scale: 0.92, y: -6 }}
+            initial={{ opacity: 0, scale: 0.92, y: variant === 'card' ? 6 : -6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.92, y: -6 }}
+            exit={{ opacity: 0, scale: 0.92, y: variant === 'card' ? 6 : -6 }}
             transition={{ type: 'spring', stiffness: 520, damping: 34 }}
-            style={{ transformOrigin: 'top right' }}
-            className="glass-strong absolute right-0 top-[calc(100%+0.5rem)] z-50 w-64 rounded-[1.5rem] p-2"
+            style={{ transformOrigin: variant === 'card' ? 'bottom left' : 'top right' }}
+            className={cn(
+              'glass-strong absolute z-50 rounded-[1.5rem] p-2',
+              variant === 'card' ? 'bottom-[calc(100%+0.5rem)] left-0 w-full' : 'right-0 top-[calc(100%+0.5rem)] w-64',
+            )}
           >
             <div className="flex items-center gap-3 px-3 pb-3 pt-2" aria-hidden="true">
               <Avatar name={fullName} src={user.avatarPath} className="size-10 rounded-full text-sm" />

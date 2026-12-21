@@ -19,12 +19,12 @@ describe('<AccountMenu />', () => {
     await userEvent.click(button);
     const menu = screen.getByRole('menu', { name: 'Account' });
     expect(button).toHaveAttribute('aria-expanded', 'true');
-    expect(within(menu).getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Profile', 'Log out']);
+    expect(within(menu).getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Profile', 'Settings', 'Log out']);
     expect(within(menu).getByRole('menuitem', { name: 'Profile' })).toHaveFocus();
 
     // Arrow keys move between options, Escape closes and returns focus
     await userEvent.keyboard('{ArrowDown}');
-    expect(within(menu).getByRole('menuitem', { name: 'Log out' })).toHaveFocus();
+    expect(within(menu).getByRole('menuitem', { name: 'Settings' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
     expect(button).toHaveFocus();
